@@ -1,0 +1,13 @@
+name = "gnect-dev"
+main = "./workers/app.ts"
+compatibility_date = "2024-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = "./build/client"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "gnect-db"
+database_id = "9137639f-4759-4db9-bae8-87c546bbf929"
+migrations_dir = "drizzle/migrations"

@@ -1,0 +1,10 @@
+node_modules
+.wrangler
+.dev.vars
+build
+.env
+*.log
+.next
+.react-router
+dev.log
+worklog.md

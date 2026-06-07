@@ -1,0 +1,46 @@
+@import "tailwindcss";
+
+:root {
+  --tg-bg: #17212b;
+  --tg-surface: #1c2733;
+  --tg-bubble: #2b5278;
+  --tg-accent: #6ab2f2;
+  --tg-text: #f5f5f5;
+  --tg-text-secondary: #708499;
+  --tg-green: #4dcd5e;
+  --tg-bubble-sent: #2b5278;
+  --tg-bubble-received: #182533;
+  --tg-danger: #e53935;
+  --tg-warning: #ff9800;
+  --tg-border: #1f2936;
+}
+
+/* Map to shadcn/ui compatible variables */
+@theme inline {
+  --color-background: var(--tg-bg);
+  --color-foreground: var(--tg-text);
+  --color-card: var(--tg-surface);
+  --color-card-foreground: var(--tg-text);
+  --color-primary: var(--tg-accent);
+  --color-primary-foreground: #ffffff;
+  --color-secondary: var(--tg-bubble);
+  --color-secondary-foreground: var(--tg-text);
+  --color-muted: #1f2936;
+  --color-muted-foreground: var(--tg-text-secondary);
+  --color-destructive: var(--tg-danger);
+  --color-border: var(--tg-border);
+  --color-input: var(--tg-border);
+  --color-ring: var(--tg-accent);
+  --radius: 0.75rem;
+}
+
+body {
+  background: var(--tg-bg);
+  color: var(--tg-text);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--tg-border); border-radius: 2px; }

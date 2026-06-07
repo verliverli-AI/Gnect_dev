@@ -1,0 +1,52 @@
+{
+  "name": "gnect",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "react-router dev",
+    "build": "react-router build",
+    "start": "wrangler dev",
+    "db:generate": "drizzle-kit generate",
+    "db:push": "wrangler d1 migrations apply gnect-db --local",
+    "db:studio": "drizzle-kit studio",
+    "typecheck": "react-router typegen && tsc"
+  },
+  "dependencies": {
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "react-router": "^7.5.3",
+    "@react-router/cloudflare": "^7.5.3",
+    "isbot": "^5.1.27",
+    "drizzle-orm": "^0.43.1",
+    "jose": "^6.0.11",
+    "bcryptjs": "^2.4.3",
+    "zod": "^3.24.4",
+    "zustand": "^5.0.5",
+    "socket.io-client": "^4.8.1",
+    "sonner": "^2.0.3",
+    "framer-motion": "^12.11.0",
+    "lucide-react": "^0.511.0",
+    "date-fns": "^4.1.0",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "tailwind-merge": "^3.3.0",
+    "@paralleldrive/cuid2": "^2.2.0",
+    "uuid": "^11.1.0"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^1.40.0",
+    "@cloudflare/workers-types": "^4.20250525.0",
+    "@react-router/dev": "^7.5.3",
+    "@tailwindcss/postcss": "^4.1.7",
+    "@types/bcryptjs": "^2.4.6",
+    "@types/react": "^19.1.4",
+    "@types/react-dom": "^19.1.5",
+    "@types/uuid": "^10.0.0",
+    "drizzle-kit": "^0.31.1",
+    "tailwindcss": "^4.1.7",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5",
+    "vite-tsconfig-paths": "^5.1.4",
+    "wrangler": "^4.14.1"
+  }
+}
