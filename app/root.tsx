@@ -22,6 +22,15 @@ export const meta: MetaFunction = () => {
 export const links: LinksFunction = () => {
   return [
     {
+      rel: "icon",
+      href: "/favicon.svg",
+      type: "image/svg+xml",
+    },
+    {
+      rel: "apple-touch-icon",
+      href: "/favicon.svg",
+    },
+    {
       rel: "preconnect",
       href: "https://fonts.googleapis.com",
     },

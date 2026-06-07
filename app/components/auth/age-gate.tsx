@@ -37,7 +37,7 @@ export function AgeGate({ onConfirm }: AgeGateProps) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.5 }}
-      className="flex min-h-screen flex-col items-center justify-center px-4 relative overflow-hidden"
+      className="flex min-h-screen flex-col items-center justify-center px-4 relative overflow-y-auto"
       style={{ background: "linear-gradient(180deg, #0b1118 0%, #0d1520 40%, #0f1923 100%)" }}
       role="main"
       aria-label="Age verification"

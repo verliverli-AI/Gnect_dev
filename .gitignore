@@ -9,5 +9,14 @@ build
 dev.log
 worklog.md
 screenshot-*.png
+
+# Sandbox files — NEVER push these
 agent-ctx/
 download/
+.zscripts/
+mini-services/
+skills/
+examples/
+db/
+Caddyfile
+bun.lock

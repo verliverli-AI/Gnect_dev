@@ -142,7 +142,7 @@ export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.5 }}
-      className="min-h-screen relative overflow-hidden"
+      className="min-h-screen relative overflow-y-auto"
       style={{ background: "linear-gradient(180deg, #0b1118 0%, #0d1520 40%, #0f1923 100%)" }}
     >
       {/* Ambient glow */}
