@@ -8,3 +8,6 @@ build
 .react-router
 dev.log
 worklog.md
+screenshot-*.png
+agent-ctx/
+download/

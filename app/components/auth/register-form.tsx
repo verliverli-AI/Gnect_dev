@@ -1,12 +1,12 @@
 // @ts-nocheck
 // ============================================
-// REGISTER FORM — Telegram dark theme
+// REGISTER FORM — World-Class Dark Bluish Telegram Style
 // Full registration with validation
 // ============================================
 
 import { useState, useRef, useCallback } from "react";
 import { motion } from "framer-motion";
-import { ArrowLeft, Eye, EyeOff, Check, X, Loader2 } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, Check, X, Loader2, UserPlus } from "lucide-react";
 import {
   useAuthStore,
   setStoredToken,
@@ -133,30 +133,44 @@ export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
     }
   };
 
-  // Input styling
-  const inputClass =
-    "h-11 w-full rounded-xl border border-[var(--tg-border)] px-4 text-sm text-[var(--tg-text)] placeholder-[var(--tg-text-secondary)] outline-none transition-all duration-200 focus:border-[var(--tg-accent)] focus:ring-1 focus:ring-[var(--tg-accent)]";
-  const inputStyle = { background: "var(--tg-surface)" };
+  // Select styling matching input-base
+  const selectClass =
+    "input-base appearance-none cursor-pointer";
 
   return (
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      transition={{ duration: 0.3 }}
-      className="min-h-screen"
-      style={{ background: "var(--tg-bg)" }}
+      transition={{ duration: 0.5 }}
+      className="min-h-screen relative overflow-hidden"
+      style={{ background: "linear-gradient(180deg, #0b1118 0%, #0d1520 40%, #0f1923 100%)" }}
     >
-      <div className="mx-auto max-w-md px-4 py-6">
+      {/* Ambient glow */}
+      <div
+        className="pointer-events-none absolute -left-20 top-1/4 h-72 w-72 rounded-full opacity-[0.04]"
+        style={{
+          background: "radial-gradient(circle, var(--tg-accent) 0%, transparent 70%)",
+        }}
+      />
+
+      <div className="mx-auto max-w-md px-4 py-6 relative z-10">
         {/* Header */}
-        <div className="mb-8 flex items-center gap-3">
+        <motion.div
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.05 }}
+          className="mb-6 flex items-center gap-3"
+        >
           <button
             onClick={onSwitchToLogin}
-            className="flex h-9 w-9 items-center justify-center rounded-lg text-[var(--tg-text-secondary)] transition-colors hover:text-[var(--tg-text)] hover:bg-white/5"
+            className="btn-ghost h-9 w-9 !p-0 flex items-center justify-center rounded-xl"
           >
             <ArrowLeft className="h-5 w-5" />
           </button>
-          <h1 className="text-xl font-bold text-[var(--tg-text)]">Create Account</h1>
-        </div>
+          <h1 className="text-xl font-bold" style={{ color: "var(--tg-text)" }}>
+            Create Account
+          </h1>
+        </motion.div>
 
         <form onSubmit={handleSubmit} className="space-y-5">
           {/* Honeypot */}
@@ -170,8 +184,13 @@ export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
           />
 
           {/* Nickname */}
-          <div className="space-y-2">
-            <label htmlFor="nickname" className="text-sm font-medium text-[var(--tg-text)]">
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+            className="space-y-2"
+          >
+            <label htmlFor="nickname" className="text-sm font-semibold" style={{ color: "var(--tg-text)" }}>
               Nickname
             </label>
             <div className="relative">
@@ -182,33 +201,37 @@ export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
                 onChange={(e) => handleNickChange(e.target.value)}
                 autoComplete="username"
                 maxLength={20}
-                className={`${inputClass} pr-10`}
-                style={inputStyle}
+                className="input-base pr-10"
               />
               {nickStatus === "checking" && (
-                <Loader2 className="absolute right-3 top-3 h-5 w-5 animate-spin text-[var(--tg-text-secondary)]" />
+                <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin" style={{ color: "var(--tg-text-secondary)" }} />
               )}
               {nickStatus === "available" && (
-                <Check className="absolute right-3 top-3 h-5 w-5 text-[var(--tg-green)]" />
+                <Check className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4" style={{ color: "var(--tg-green)" }} />
               )}
               {nickStatus === "taken" && (
-                <X className="absolute right-3 top-3 h-5 w-5 text-[var(--tg-danger)]" />
+                <X className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4" style={{ color: "var(--tg-danger)" }} />
               )}
               {nickStatus === "invalid" && nickname.length >= 3 && (
-                <X className="absolute right-3 top-3 h-5 w-5 text-[var(--tg-danger)]" />
+                <X className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4" style={{ color: "var(--tg-danger)" }} />
               )}
             </div>
             {nickStatus === "taken" && (
-              <p className="text-xs text-[var(--tg-danger)]">Nickname is taken</p>
+              <p className="text-xs" style={{ color: "var(--tg-danger)" }}>Nickname is taken</p>
             )}
             {nickStatus === "invalid" && nickname.length >= 3 && (
-              <p className="text-xs text-[var(--tg-danger)]">Only letters, numbers, and underscores</p>
+              <p className="text-xs" style={{ color: "var(--tg-danger)" }}>Only letters, numbers, and underscores</p>
             )}
-          </div>
+          </motion.div>
 
           {/* Password */}
-          <div className="space-y-2">
-            <label htmlFor="password" className="text-sm font-medium text-[var(--tg-text)]">
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.15 }}
+            className="space-y-2"
+          >
+            <label htmlFor="password" className="text-sm font-semibold" style={{ color: "var(--tg-text)" }}>
               Password
             </label>
             <div className="relative">
@@ -220,23 +243,28 @@ export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
                 onChange={(e) => setPassword(e.target.value)}
                 autoComplete="new-password"
                 maxLength={50}
-                className={`${inputClass} pr-10`}
-                style={inputStyle}
+                className="input-base pr-11"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-1 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-lg text-[var(--tg-text-secondary)] transition-colors hover:text-[var(--tg-text)]"
+                className="absolute right-1 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-lg transition-colors"
+                style={{ color: "var(--tg-text-secondary)" }}
                 aria-label={showPassword ? "Hide password" : "Show password"}
               >
-                {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
             </div>
-          </div>
+          </motion.div>
 
           {/* Confirm Password */}
-          <div className="space-y-2">
-            <label htmlFor="confirmPassword" className="text-sm font-medium text-[var(--tg-text)]">
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 }}
+            className="space-y-2"
+          >
+            <label htmlFor="confirmPassword" className="text-sm font-semibold" style={{ color: "var(--tg-text)" }}>
               Confirm Password
             </label>
             <div className="relative">
@@ -248,24 +276,28 @@ export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 autoComplete="new-password"
                 maxLength={50}
-                className={`${inputClass} pr-10`}
-                style={inputStyle}
+                className="input-base pr-10"
               />
               {confirmPassword && (
-                <span className="absolute right-3 top-3">
+                <span className="absolute right-3 top-1/2 -translate-y-1/2">
                   {password === confirmPassword ? (
-                    <Check className="h-5 w-5 text-[var(--tg-green)]" />
+                    <Check className="h-4 w-4" style={{ color: "var(--tg-green)" }} />
                   ) : (
-                    <X className="h-5 w-5 text-[var(--tg-danger)]" />
+                    <X className="h-4 w-4" style={{ color: "var(--tg-danger)" }} />
                   )}
                 </span>
               )}
             </div>
-          </div>
+          </motion.div>
 
           {/* Age */}
-          <div className="space-y-2">
-            <label htmlFor="age" className="text-sm font-medium text-[var(--tg-text)]">
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.25 }}
+            className="space-y-2"
+          >
+            <label htmlFor="age" className="text-sm font-semibold" style={{ color: "var(--tg-text)" }}>
               Age
             </label>
             <input
@@ -276,103 +308,158 @@ export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
               placeholder="18+"
               value={age}
               onChange={(e) => setAge(e.target.value)}
-              className={inputClass}
-              style={inputStyle}
+              className="input-base"
             />
-          </div>
+          </motion.div>
 
           {/* Country */}
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-[var(--tg-text)]">Country</label>
-            <select
-              value={country}
-              onChange={(e) => {
-                setCountry(e.target.value);
-                setRegion("");
-              }}
-              className={inputClass}
-              style={inputStyle}
-            >
-              <option value="" disabled>
-                Select your country
-              </option>
-              {COUNTRY_NAMES.map((c) => (
-                <option key={c} value={c}>
-                  {getCountryFlag(c)} {c}
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.3 }}
+            className="space-y-2"
+          >
+            <label className="text-sm font-semibold" style={{ color: "var(--tg-text)" }}>
+              Country
+            </label>
+            <div className="relative">
+              <select
+                value={country}
+                onChange={(e) => {
+                  setCountry(e.target.value);
+                  setRegion("");
+                }}
+                className={selectClass}
+                style={{ color: country ? "var(--tg-text)" : "var(--tg-text-tertiary)" }}
+              >
+                <option value="" disabled>
+                  Select your country
                 </option>
-              ))}
-            </select>
-          </div>
-
-          {/* Region */}
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-[var(--tg-text)]">Region</label>
-            <select
-              value={region}
-              onChange={(e) => setRegion(e.target.value)}
-              disabled={!country}
-              className={inputClass}
-              style={inputStyle}
-            >
-              <option value="" disabled>
-                {country ? "Select your region" : "Select country first"}
-              </option>
-              {country &&
-                getRegionsForCountry(country).map((r) => (
-                  <option key={r} value={r}>
-                    {r}
+                {COUNTRY_NAMES.map((c) => (
+                  <option key={c} value={c}>
+                    {getCountryFlag(c)} {c}
                   </option>
                 ))}
-            </select>
-          </div>
+              </select>
+              {/* Custom chevron */}
+              <svg
+                className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4"
+                style={{ color: "var(--tg-text-tertiary)" }}
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth={2}
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </div>
+          </motion.div>
 
-          {/* Role */}
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-[var(--tg-text)]">Role</label>
-            <div className="grid grid-cols-3 gap-2">
+          {/* Region */}
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.35 }}
+            className="space-y-2"
+          >
+            <label className="text-sm font-semibold" style={{ color: "var(--tg-text)" }}>
+              Region
+            </label>
+            <div className="relative">
+              <select
+                value={region}
+                onChange={(e) => setRegion(e.target.value)}
+                disabled={!country}
+                className={`${selectClass} ${!country ? "opacity-40" : ""}`}
+                style={{ color: region ? "var(--tg-text)" : "var(--tg-text-tertiary)" }}
+              >
+                <option value="" disabled>
+                  {country ? "Select your region" : "Select country first"}
+                </option>
+                {country &&
+                  getRegionsForCountry(country).map((r) => (
+                    <option key={r} value={r}>
+                      {r}
+                    </option>
+                  ))}
+              </select>
+              {/* Custom chevron */}
+              <svg
+                className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4"
+                style={{ color: "var(--tg-text-tertiary)" }}
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth={2}
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </div>
+          </motion.div>
+
+          {/* Role — using chip/chip-active */}
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.4 }}
+            className="space-y-2"
+          >
+            <label className="text-sm font-semibold" style={{ color: "var(--tg-text)" }}>
+              Role
+            </label>
+            <div className="flex flex-wrap gap-2">
               {ROLES.map((r) => (
                 <button
                   key={r}
                   type="button"
                   onClick={() => setRole(r)}
-                  className={`h-11 rounded-full text-sm font-medium transition-all duration-200 border ${
-                    role === r
-                      ? "border-[var(--tg-accent)] text-white"
-                      : "border-[var(--tg-border)] text-[var(--tg-text-secondary)] hover:text-[var(--tg-text)] hover:border-[var(--tg-text-secondary)]"
-                  }`}
-                  style={{
-                    background: role === r ? "var(--tg-accent)" : "var(--tg-surface)",
-                  }}
+                  className={`chip ${role === r ? "chip-active" : "chip-default"}`}
                 >
                   {r}
                 </button>
               ))}
             </div>
-          </div>
+          </motion.div>
 
           {/* Submit */}
-          <button
-            type="submit"
-            disabled={loading}
-            className="h-12 w-full rounded-xl text-base font-bold transition-all duration-200 active:scale-[0.98] disabled:opacity-50"
-            style={{
-              background: loading ? "var(--tg-surface)" : "var(--tg-accent)",
-              color: loading ? "var(--tg-text-secondary)" : "#fff",
-            }}
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.45 }}
           >
-            {loading ? <Loader2 className="mx-auto h-5 w-5 animate-spin" /> : "Create Account"}
-          </button>
+            <button
+              type="submit"
+              disabled={loading}
+              className="btn-primary h-12 w-full text-base font-bold"
+            >
+              {loading ? (
+                <Loader2 className="h-5 w-5 animate-spin" />
+              ) : (
+                <>
+                  <UserPlus className="h-4 w-4" />
+                  Create Account
+                </>
+              )}
+            </button>
+          </motion.div>
 
-          <p className="text-center text-sm text-[var(--tg-text-secondary)]">
+          <motion.p
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.5 }}
+            className="text-center text-sm pb-4"
+            style={{ color: "var(--tg-text-secondary)" }}
+          >
             Already have an account?{" "}
             <button
               type="button"
               onClick={onSwitchToLogin}
-              className="font-semibold text-[var(--tg-accent)] transition-colors hover:underline"
+              className="font-bold transition-opacity hover:opacity-80"
+              style={{ color: "var(--tg-accent)" }}
             >
               Sign in
             </button>
-          </p>
+          </motion.p>
         </form>
       </div>
     </motion.div>

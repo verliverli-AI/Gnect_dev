@@ -1,12 +1,24 @@
 // @ts-nocheck
 // ============================================
 // GNECT Admin Reports — Report management
+// "Dark Bluish Telegram-Style with Ninja Glassmorphism"
 // ============================================
 
 import { useState, useEffect } from "react";
-import { AlertTriangle, CheckCircle, Ban, ShieldAlert, Trash2 } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { AlertTriangle, CheckCircle, Ban, ShieldAlert, Trash2, UserX, FileWarning } from "lucide-react";
 import { authFetch } from "~/lib/store";
 import { toast } from "sonner";
+
+const containerVariants = {
+  hidden: { opacity: 0 },
+  show: { opacity: 1, transition: { staggerChildren: 0.04 } },
+};
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 8 },
+  show: { opacity: 1, y: 0, transition: { type: "spring", damping: 22, stiffness: 300 } },
+};
 
 export function AdminReports() {
   const [type, setType] = useState<"user" | "post">("user");
@@ -48,86 +60,108 @@ export function AdminReports() {
   };
 
   const actions = [
-    { key: "dismiss", label: "Dismiss", icon: CheckCircle, color: "text-[#8696a0] bg-[#1e2f3a]" },
-    { key: "warn", label: "Warn", icon: ShieldAlert, color: "text-[#ffd54f] bg-[#ffd54f]/20" },
-    { key: "ban_user", label: "Ban", icon: Ban, color: "text-[#ff6b6b] bg-[#ff6b6b]/20" },
-    { key: "ban_posting", label: "No Post", icon: ShieldAlert, color: "text-[#ff9800] bg-[#ff9800]/20" },
-    ...(type === "post" ? [{ key: "delete_post", label: "Delete Post", icon: Trash2, color: "text-[#ff6b6b] bg-[#ff6b6b]/20" }] : []),
+    { key: "dismiss", label: "Dismiss", icon: CheckCircle, bg: "var(--tg-bg-secondary)", fg: "var(--tg-text-secondary)" },
+    { key: "warn", label: "Warn", icon: ShieldAlert, bg: "var(--tg-warning-soft)", fg: "var(--tg-warning)" },
+    { key: "ban_user", label: "Ban", icon: Ban, bg: "var(--tg-danger-soft)", fg: "var(--tg-danger)" },
+    { key: "ban_posting", label: "No Post", icon: ShieldAlert, bg: "var(--tg-warning-soft)", fg: "var(--tg-warning)" },
+    ...(type === "post" ? [{ key: "delete_post", label: "Delete Post", icon: Trash2, bg: "var(--tg-danger-soft)", fg: "var(--tg-danger)" }] : []),
   ];
 
   return (
-    <div className="p-3 space-y-3">
+    <div className="p-4 space-y-4">
       {/* Type toggle */}
       <div className="flex gap-2">
-        <button
+        <motion.button
+          whileTap={{ scale: 0.97 }}
           onClick={() => setType("user")}
-          className={`flex-1 py-2 rounded-lg text-sm font-semibold transition-colors ${
-            type === "user" ? "bg-[#00a884]/20 text-[#00a884]" : "bg-[#1e2f3a] text-[#8696a0]"
+          className={`flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center justify-center gap-2 ${
+            type === "user" ? "chip-active" : "chip-default"
           }`}
+          style={type === "user" ? {} : { background: "var(--tg-surface)", borderRadius: "var(--radius-xl)" }}
         >
+          <UserX className="w-4 h-4" />
           User Reports
-        </button>
-        <button
+        </motion.button>
+        <motion.button
+          whileTap={{ scale: 0.97 }}
           onClick={() => setType("post")}
-          className={`flex-1 py-2 rounded-lg text-sm font-semibold transition-colors ${
-            type === "post" ? "bg-[#00a884]/20 text-[#00a884]" : "bg-[#1e2f3a] text-[#8696a0]"
+          className={`flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center justify-center gap-2 ${
+            type === "post" ? "chip-active" : "chip-default"
           }`}
+          style={type === "post" ? {} : { background: "var(--tg-surface)", borderRadius: "var(--radius-xl)" }}
         >
+          <FileWarning className="w-4 h-4" />
           Post Reports
-        </button>
+        </motion.button>
       </div>
 
       {loading ? (
         <div className="flex justify-center py-10">
-          <div className="animate-spin h-5 w-5 border-2 border-[#00a884] border-t-transparent rounded-full" />
+          <div className="animate-spin h-5 w-5 border-2 border-t-transparent rounded-full" style={{ borderColor: "var(--tg-accent)", borderTopColor: "transparent" }} />
         </div>
       ) : reports.length === 0 ? (
-        <p className="text-center py-10 text-sm text-[#8696a0]">No reports</p>
-      ) : (
-        <div className="space-y-2">
-          {reports.map((r) => (
-            <div key={r.id} className="bg-[#1e2f3a] rounded-lg p-3 space-y-2">
-              <div className="flex items-start justify-between">
-                <div className="flex-1 min-w-0">
-                  {type === "user" ? (
-                    <>
-                      <p className="text-sm text-[#e9edef]">
-                        <span className="text-[#ff6b6b]">{r.reportedNickname}</span> reported by {r.reporterNickname}
-                      </p>
-                      <p className="text-xs text-[#8696a0] mt-0.5">Reason: {r.reason}</p>
-                      {r.description && <p className="text-xs text-[#8696a0] mt-0.5">{r.description}</p>}
-                    </>
-                  ) : (
-                    <>
-                      <p className="text-sm text-[#e9edef]">
-                        Post by <span className="text-[#ff6b6b]">{r.postAuthorNickname}</span> reported by {r.reporterNickname}
-                      </p>
-                      <p className="text-xs text-[#8696a0] mt-0.5 line-clamp-2">{r.postContent}</p>
-                      <p className="text-xs text-[#8696a0] mt-0.5">Reason: {r.reason}</p>
-                    </>
-                  )}
-                </div>
-                <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-[#ff9800]/20 text-[#ff9800] font-semibold shrink-0 ml-2">
-                  {r.status}
-                </span>
-              </div>
-
-              {/* Actions */}
-              <div className="flex flex-wrap gap-1.5">
-                {actions.map((a) => (
-                  <button
-                    key={a.key}
-                    onClick={() => handleAction(r.id, a.key)}
-                    className={`px-2 py-1 rounded text-[10px] font-semibold flex items-center gap-1 ${a.color}`}
-                  >
-                    <a.icon className="w-3 h-3" />
-                    {a.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-          ))}
+        <div className="text-center py-16">
+          <CheckCircle className="w-10 h-10 mx-auto mb-3" style={{ color: "var(--tg-accent)" }} />
+          <p className="text-sm font-medium" style={{ color: "var(--tg-text-secondary)" }}>No reports</p>
+          <p className="text-xs mt-1" style={{ color: "var(--tg-text-tertiary)" }}>Everything looks clean</p>
         </div>
+      ) : (
+        <AnimatePresence>
+          <motion.div variants={containerVariants} initial="hidden" animate="show" className="space-y-3">
+            {reports.map((r) => (
+              <motion.div
+                key={r.id}
+                variants={itemVariants}
+                className="surface-card p-4 space-y-3"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex-1 min-w-0">
+                    {type === "user" ? (
+                      <>
+                        <p className="text-sm" style={{ color: "var(--tg-text)" }}>
+                          <span className="font-bold" style={{ color: "var(--tg-danger)" }}>{r.reportedNickname}</span>{" "}
+                          <span style={{ color: "var(--tg-text-secondary)" }}>reported by</span>{" "}
+                          <span className="font-semibold" style={{ color: "var(--tg-text)" }}>{r.reporterNickname}</span>
+                        </p>
+                        <p className="text-xs mt-1" style={{ color: "var(--tg-text-secondary)" }}>Reason: {r.reason}</p>
+                        {r.description && <p className="text-xs mt-0.5" style={{ color: "var(--tg-text-tertiary)" }}>{r.description}</p>}
+                      </>
+                    ) : (
+                      <>
+                        <p className="text-sm" style={{ color: "var(--tg-text)" }}>
+                          Post by <span className="font-bold" style={{ color: "var(--tg-danger)" }}>{r.postAuthorNickname}</span>{" "}
+                          <span style={{ color: "var(--tg-text-secondary)" }}>reported by</span>{" "}
+                          <span className="font-semibold" style={{ color: "var(--tg-text)" }}>{r.reporterNickname}</span>
+                        </p>
+                        <p className="text-xs mt-1 line-clamp-2" style={{ color: "var(--tg-text-secondary)" }}>{r.postContent}</p>
+                        <p className="text-xs mt-0.5" style={{ color: "var(--tg-text-tertiary)" }}>Reason: {r.reason}</p>
+                      </>
+                    )}
+                  </div>
+                  <span className="chip shrink-0" style={{ background: "var(--tg-warning-soft)", color: "var(--tg-warning)", border: "none" }}>
+                    {r.status}
+                  </span>
+                </div>
+
+                {/* Actions */}
+                <div className="flex flex-wrap gap-2">
+                  {actions.map((a) => (
+                    <motion.button
+                      key={a.key}
+                      whileTap={{ scale: 0.93 }}
+                      onClick={() => handleAction(r.id, a.key)}
+                      className="chip"
+                      style={{ background: a.bg, color: a.fg, border: "none" }}
+                    >
+                      <a.icon className="w-3 h-3" />
+                      {a.label}
+                    </motion.button>
+                  ))}
+                </div>
+              </motion.div>
+            ))}
+          </motion.div>
+        </AnimatePresence>
       )}
     </div>
   );

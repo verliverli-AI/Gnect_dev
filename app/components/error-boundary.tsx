@@ -2,10 +2,11 @@
 // ============================================
 // GNECT Error Boundary — Catches React errors
 // Logs to /api/error-log and shows fallback UI
+// "Dark Bluish Telegram-Style with Ninja Glassmorphism"
 // ============================================
 
 import { Component, type ReactNode } from "react";
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle, RefreshCw, Shield } from "lucide-react";
 
 interface Props {
   children: ReactNode;
@@ -49,16 +50,50 @@ export class ErrorBoundary extends Component<Props, State> {
       if (this.props.fallback) return this.props.fallback;
 
       return (
-        <div className="flex flex-col items-center justify-center min-h-[200px] p-6 text-center">
-          <AlertTriangle className="w-10 h-10 text-[#ff6b6b] mb-3" />
-          <h3 className="text-sm font-semibold text-[#e9edef] mb-1">Something went wrong</h3>
-          <p className="text-xs text-[#8696a0] mb-3">The error has been logged. Try refreshing the page.</p>
+        <div
+          className="flex flex-col items-center justify-center min-h-[280px] p-8 text-center"
+          style={{ background: "var(--tg-bg)" }}
+        >
+          {/* Icon */}
+          <div
+            className="w-16 h-16 rounded-2xl flex items-center justify-center mb-5"
+            style={{
+              background: "var(--tg-danger-soft)",
+              boxShadow: "0 0 30px rgba(255,71,87,0.1)",
+            }}
+          >
+            <AlertTriangle className="w-8 h-8" style={{ color: "var(--tg-danger)" }} />
+          </div>
+
+          {/* GNECT logo */}
+          <h2 className="text-2xl font-black gradient-text mb-1 tracking-tight">
+            GNECT
+          </h2>
+
+          {/* Error message */}
+          <h3 className="text-sm font-semibold mb-1" style={{ color: "var(--tg-text)" }}>
+            Something went wrong
+          </h3>
+          <p className="text-xs mb-5 max-w-[240px] leading-relaxed" style={{ color: "var(--tg-text-secondary)" }}>
+            The error has been logged. Try refreshing the page.
+          </p>
+
+          {/* Retry button */}
           <button
             onClick={() => this.setState({ hasError: false, error: null })}
-            className="px-4 py-2 rounded-lg bg-[#00a884] text-[#0a1014] text-xs font-semibold active:scale-95 transition-transform"
+            className="btn-primary"
           >
+            <RefreshCw className="w-4 h-4" />
             Try Again
           </button>
+
+          {/* Privacy note */}
+          <div className="flex items-center gap-1.5 mt-5">
+            <Shield className="w-3 h-3" style={{ color: "var(--tg-text-tertiary)" }} />
+            <p className="text-[10px]" style={{ color: "var(--tg-text-tertiary)" }}>
+              Error reported anonymously
+            </p>
+          </div>
         </div>
       );
     }

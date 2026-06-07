@@ -1,6 +1,7 @@
 // ============================================
 // GNECT Panic Button — Phase 6 Privacy Feature
 // Triple-tap header triggers panic redirect
+// "Dark Bluish Telegram-Style with Ninja Glassmorphism"
 // ============================================
 
 import { useEffect, useCallback, useRef } from "react";
@@ -30,19 +31,21 @@ export function usePanicTripleTap() {
 
 export function SafePagePicker({ value, onChange }: { value: string; onChange: (id: string) => void }) {
   return (
-    <div className="space-y-2">
-      <p className="text-sm font-medium">Panic Button Safe Page</p>
-      <p className="text-xs text-muted-foreground">Where to redirect when panic button is pressed</p>
+    <div className="space-y-3">
+      <div>
+        <p className="text-sm font-semibold" style={{ color: "var(--tg-text)" }}>
+          Panic Button Safe Page
+        </p>
+        <p className="text-xs mt-0.5" style={{ color: "var(--tg-text-secondary)" }}>
+          Where to redirect when panic button is pressed (triple-tap header)
+        </p>
+      </div>
       <div className="flex flex-wrap gap-2">
         {SAFE_PAGES.map((page) => (
           <button
             key={page.id}
             onClick={() => onChange(page.id)}
-            className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all ${
-              value === page.id
-                ? "bg-primary text-primary-foreground shadow-sm"
-                : "bg-secondary text-secondary-foreground hover:bg-secondary/80"
-            }`}
+            className={`chip ${value === page.id ? "chip-active" : "chip-default"}`}
           >
             {page.name}
           </button>

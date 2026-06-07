@@ -1,3 +1,4 @@
+import "./globals.css";
 import {
   Links,
   Meta,
@@ -12,7 +13,7 @@ export const meta: MetaFunction = () => {
   return [
     { title: "GNECT" },
     { name: "description", content: "Privacy-first hookup web app — Telegram Mini App" },
-    { name: "theme-color", content: "#17212b" },
+    { name: "theme-color", content: "#0b1118" },
     { name: "apple-mobile-web-app-capable", content: "yes" },
     { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
   ];
@@ -47,7 +48,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         {/* Telegram Web App SDK */}
         <script src="https://telegram.org/js/telegram-web-app.js" />
       </head>
-      <body className="font-sans antialiased" style={{ fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" }}>
+      <body className="antialiased">
         {children}
         <Toaster
           position="top-center"
@@ -56,6 +57,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
               background: "var(--tg-surface)",
               color: "var(--tg-text)",
               border: "1px solid var(--tg-border)",
+              borderRadius: "var(--radius-lg)",
+              fontSize: "0.875rem",
             },
           }}
         />
@@ -72,10 +75,10 @@ export default function App() {
 
 export function ErrorBoundary() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[var(--tg-bg)] p-4">
+    <div className="flex min-h-screen items-center justify-center p-4" style={{ background: "var(--tg-bg)" }}>
       <div className="text-center">
-        <h1 className="text-4xl font-bold text-[var(--tg-accent)] mb-4">GNECT</h1>
-        <p className="text-[var(--tg-text-secondary)] text-sm">Something went wrong. Please try again.</p>
+        <h1 className="text-4xl font-bold gradient-text mb-4">GNECT</h1>
+        <p className="text-sm" style={{ color: "var(--tg-text-secondary)" }}>Something went wrong. Please try again.</p>
       </div>
     </div>
   );

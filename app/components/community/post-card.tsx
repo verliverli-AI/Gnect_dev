@@ -1,10 +1,11 @@
 // @ts-nocheck
 // ============================================
 // GNECT Post Card — Individual post in community feed
-// Telegram dark theme
+// "Dark Bluish Telegram-Style with Ninja Glassmorphism"
 // ============================================
 
-import { ArrowBigUp, ArrowBigDown, MessageSquare, Clock, Pin, Trash2, Flag } from "lucide-react";
+import { motion } from "framer-motion";
+import { ArrowBigUp, MessageSquare, Clock, Pin, Trash2, Flame } from "lucide-react";
 import { authFetch } from "~/lib/store";
 import { toast } from "sonner";
 
@@ -73,70 +74,99 @@ export function PostCard({ post, onTap, onUpvote, onDeleted }: PostCardProps) {
   };
 
   return (
-    <div
+    <motion.div
+      layout
       onClick={onTap}
-      className="px-3 py-3 cursor-pointer hover:bg-[#1e2f3a]/20 transition-colors active:bg-[#1e2f3a]/40"
+      className="surface-card-interactive p-3.5 cursor-pointer"
     >
-      <div className="flex gap-2.5">
+      <div className="flex gap-3">
         {/* Upvote column */}
         <div className="flex flex-col items-center gap-0.5 pt-0.5">
-          <button
+          <motion.button
+            whileTap={{ scale: 0.85 }}
             onClick={handleUpvote}
-            className={`p-0.5 rounded active:scale-90 transition-transform ${
-              post.has_upvoted ? "text-[#00a884]" : "text-[#8696a0]"
-            }`}
+            className="p-1 rounded-lg transition-colors"
+            style={{
+              background: post.has_upvoted ? "var(--tg-accent-soft)" : "transparent",
+              color: post.has_upvoted ? "var(--tg-accent)" : "var(--tg-text-tertiary)",
+            }}
           >
             <ArrowBigUp className="w-5 h-5" fill={post.has_upvoted ? "currentColor" : "none"} />
-          </button>
-          <span className={`text-xs font-bold ${post.has_upvoted ? "text-[#00a884]" : "text-[#8696a0]"}`}>
+          </motion.button>
+          <span
+            className="text-xs font-bold"
+            style={{ color: post.has_upvoted ? "var(--tg-accent)" : "var(--tg-text-secondary)" }}
+          >
             {post.upvotes_count}
           </span>
         </div>
 
         {/* Content */}
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-1.5 mb-1">
+          {/* Meta row */}
+          <div className="flex items-center gap-1.5 mb-1.5 flex-wrap">
             {post.is_pinned && (
-              <Pin className="w-3 h-3 text-[#00a884]" />
+              <Pin className="w-3 h-3" style={{ color: "var(--tg-accent)" }} />
             )}
-            <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full ${
-              post.category === "NSFW"
-                ? "bg-[#ff6b6b]/20 text-[#ff6b6b]"
-                : "bg-[#00a884]/20 text-[#00a884]"
-            }`}>
+            <span
+              className="text-[10px] font-bold px-2 py-0.5 rounded-full"
+              style={{
+                background: post.category === "NSFW" ? "var(--tg-danger-soft)" : "var(--tg-accent-soft)",
+                color: post.category === "NSFW" ? "var(--tg-danger)" : "var(--tg-accent)",
+              }}
+            >
               {post.category}
             </span>
             {post.region_tag && (
-              <span className="text-[10px] text-[#8696a0]">📍 {post.region_tag}</span>
+              <span className="text-[10px] font-medium" style={{ color: "var(--tg-text-tertiary)" }}>
+                📍 {post.region_tag}
+              </span>
             )}
-            <span className="text-[10px] text-[#8696a0] ml-auto flex items-center gap-0.5">
+            <span
+              className="text-[10px] font-medium ml-auto flex items-center gap-0.5 shrink-0"
+              style={{ color: "var(--tg-text-tertiary)" }}
+            >
               <Clock className="w-2.5 h-2.5" />
               {timeUntil(post.auto_delete_at)}
             </span>
           </div>
 
-          <p className="text-sm text-[#e9edef] leading-relaxed line-clamp-4 whitespace-pre-wrap break-words">
+          {/* Post text */}
+          <p
+            className="text-sm leading-relaxed line-clamp-4 whitespace-pre-wrap break-words"
+            style={{ color: "var(--tg-text)" }}
+          >
             {post.content}
           </p>
 
-          <div className="flex items-center gap-3 mt-1.5">
-            <span className="text-[11px] text-[#8696a0] flex items-center gap-1">
+          {/* Bottom row */}
+          <div className="flex items-center gap-3 mt-2">
+            <span
+              className="text-[11px] font-medium flex items-center gap-1"
+              style={{ color: "var(--tg-text-secondary)" }}
+            >
               <MessageSquare className="w-3 h-3" />
               {post.comments_count}
             </span>
-            <span className="text-[11px] text-[#8696a0]">{timeAgo(post.created_at)}</span>
+            <span className="text-[11px] font-medium" style={{ color: "var(--tg-text-tertiary)" }}>
+              {timeAgo(post.created_at)}
+            </span>
             {post.is_own && (
-              <button
+              <motion.button
+                whileTap={{ scale: 0.9 }}
                 onClick={handleDelete}
-                className="text-[11px] text-[#8696a0] flex items-center gap-0.5 hover:text-[#ff6b6b] transition-colors ml-auto"
+                className="text-[11px] flex items-center gap-0.5 ml-auto font-medium transition-colors"
+                style={{ color: "var(--tg-text-tertiary)" }}
+                onMouseEnter={(e) => (e.currentTarget.style.color = "var(--tg-danger)")}
+                onMouseLeave={(e) => (e.currentTarget.style.color = "var(--tg-text-tertiary)")}
               >
                 <Trash2 className="w-3 h-3" />
                 Delete
-              </button>
+              </motion.button>
             )}
           </div>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }

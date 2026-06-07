@@ -1,11 +1,11 @@
 // ============================================
-// LOGIN FORM — Telegram dark theme
+// LOGIN FORM — World-Class Dark Bluish Telegram Style
 // Nickname + Password → Sign In
 // ============================================
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Eye, EyeOff, Loader2 } from "lucide-react";
+import { Eye, EyeOff, Loader2, LogIn } from "lucide-react";
 import { useAuthStore, setStoredToken, type User } from "~/lib/store";
 import { toast } from "sonner";
 
@@ -61,34 +61,54 @@ export function LoginForm({ onSwitchToRegister }: LoginFormProps) {
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      transition={{ duration: 0.3 }}
-      className="flex min-h-screen flex-col items-center justify-center px-4"
-      style={{ background: "var(--tg-bg)" }}
+      transition={{ duration: 0.5 }}
+      className="flex min-h-screen flex-col items-center justify-center px-4 relative overflow-hidden"
+      style={{ background: "linear-gradient(180deg, #0b1118 0%, #0d1520 40%, #0f1923 100%)" }}
     >
+      {/* Ambient glow */}
+      <div
+        className="pointer-events-none absolute -right-20 top-1/4 h-72 w-72 rounded-full opacity-[0.05]"
+        style={{
+          background: "radial-gradient(circle, var(--tg-accent) 0%, transparent 70%)",
+        }}
+      />
+
       {/* Logo */}
       <motion.div
-        initial={{ opacity: 0, y: -10 }}
+        initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3, delay: 0.05 }}
-        className="mb-8 text-center"
+        transition={{ duration: 0.5, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+        className="mb-8 text-center relative z-10"
       >
-        <h1 className="text-4xl font-black tracking-tight text-[var(--tg-accent)]">
+        <h1 className="gradient-text text-5xl font-black tracking-tight">
           GNECT
         </h1>
-        <p className="mt-2 text-sm text-[var(--tg-text-secondary)]">Welcome back</p>
+        <motion.p
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.4 }}
+          className="mt-2 text-sm font-medium"
+          style={{ color: "var(--tg-text-secondary)" }}
+        >
+          Welcome back
+        </motion.p>
       </motion.div>
 
-      {/* Form */}
+      {/* Form Card */}
       <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3, delay: 0.1 }}
-        className="w-full max-w-sm"
+        initial={{ opacity: 0, y: 20, scale: 0.97 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.5, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+        className="surface-card w-full max-w-sm p-6 relative z-10"
       >
         <form onSubmit={handleSubmit} className="space-y-5">
           {/* Nickname */}
           <div className="space-y-2">
-            <label htmlFor="login-nickname" className="text-sm font-medium text-[var(--tg-text)]">
+            <label
+              htmlFor="login-nickname"
+              className="text-sm font-semibold"
+              style={{ color: "var(--tg-text)" }}
+            >
               Nickname
             </label>
             <input
@@ -97,14 +117,17 @@ export function LoginForm({ onSwitchToRegister }: LoginFormProps) {
               value={nickname}
               onChange={(e) => setNickname(e.target.value)}
               autoComplete="username"
-              className="h-11 w-full rounded-xl border border-[var(--tg-border)] px-4 text-sm text-[var(--tg-text)] placeholder-[var(--tg-text-secondary)] outline-none transition-all duration-200 focus:border-[var(--tg-accent)] focus:ring-1 focus:ring-[var(--tg-accent)]"
-              style={{ background: "var(--tg-surface)" }}
+              className="input-base"
             />
           </div>
 
           {/* Password */}
           <div className="space-y-2">
-            <label htmlFor="login-password" className="text-sm font-medium text-[var(--tg-text)]">
+            <label
+              htmlFor="login-password"
+              className="text-sm font-semibold"
+              style={{ color: "var(--tg-text)" }}
+            >
               Password
             </label>
             <div className="relative">
@@ -115,16 +138,16 @@ export function LoginForm({ onSwitchToRegister }: LoginFormProps) {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 autoComplete="current-password"
-                className="h-11 w-full rounded-xl border border-[var(--tg-border)] px-4 pr-10 text-sm text-[var(--tg-text)] placeholder-[var(--tg-text-secondary)] outline-none transition-all duration-200 focus:border-[var(--tg-accent)] focus:ring-1 focus:ring-[var(--tg-accent)]"
-                style={{ background: "var(--tg-surface)" }}
+                className="input-base pr-11"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-1 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-lg text-[var(--tg-text-secondary)] transition-colors hover:text-[var(--tg-text)] active:bg-white/5"
+                className="absolute right-1 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-lg transition-colors"
+                style={{ color: "var(--tg-text-secondary)" }}
                 aria-label={showPassword ? "Hide password" : "Show password"}
               >
-                {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
             </div>
           </div>
@@ -133,27 +156,43 @@ export function LoginForm({ onSwitchToRegister }: LoginFormProps) {
           <button
             type="submit"
             disabled={loading}
-            className="h-12 w-full rounded-xl text-base font-bold transition-all duration-200 active:scale-[0.98] disabled:opacity-50"
-            style={{
-              background: loading ? "var(--tg-surface)" : "var(--tg-accent)",
-              color: loading ? "var(--tg-text-secondary)" : "#fff",
-            }}
+            className="btn-primary h-12 w-full text-base font-bold"
           >
-            {loading ? <Loader2 className="mx-auto h-5 w-5 animate-spin" /> : "Sign In"}
+            {loading ? (
+              <Loader2 className="h-5 w-5 animate-spin" />
+            ) : (
+              <>
+                <LogIn className="h-4 w-4" />
+                Sign In
+              </>
+            )}
           </button>
 
-          <p className="text-center text-sm text-[var(--tg-text-secondary)]">
+          {/* Switch to register */}
+          <p className="text-center text-sm" style={{ color: "var(--tg-text-secondary)" }}>
             Don&apos;t have an account?{" "}
             <button
               type="button"
               onClick={onSwitchToRegister}
-              className="font-semibold text-[var(--tg-accent)] transition-colors hover:underline"
+              className="font-bold transition-opacity hover:opacity-80"
+              style={{ color: "var(--tg-accent)" }}
             >
               Create one
             </button>
           </p>
         </form>
       </motion.div>
+
+      {/* Footer hint */}
+      <motion.p
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 0.3 }}
+        transition={{ delay: 0.6 }}
+        className="mt-6 text-[11px] relative z-10"
+        style={{ color: "var(--tg-text-tertiary)" }}
+      >
+        Privacy-first. No email. No phone. No real name.
+      </motion.p>
     </motion.div>
   );
 }

@@ -1,11 +1,12 @@
 // @ts-nocheck
 // ============================================
 // GNECT Account Deletion — Soft or nuclear delete
-// Telegram dark theme
+// "Dark Bluish Telegram-Style with Ninja Glassmorphism"
 // ============================================
 
 import { useState } from "react";
-import { AlertTriangle, Trash2, ShieldOff } from "lucide-react";
+import { motion } from "framer-motion";
+import { AlertTriangle, Trash2, ShieldOff, Zap, ArrowLeft } from "lucide-react";
 import { authFetch } from "~/lib/store";
 import { toast } from "sonner";
 
@@ -41,46 +42,89 @@ export function AccountDeletion({ onDeleted }: { onDeleted: () => void }) {
   if (step === "confirm") {
     return (
       <div className="space-y-4">
-        <div className="flex items-start gap-2 px-3 py-2 rounded-lg bg-[#ff6b6b]/10 border border-[#ff6b6b]/20">
-          <AlertTriangle className="w-4 h-4 text-[#ff6b6b] shrink-0 mt-0.5" />
+        {/* Danger warning */}
+        <motion.div
+          initial={{ opacity: 0, y: -5 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="flex items-start gap-3 p-3.5 rounded-xl"
+          style={{
+            background: "var(--tg-danger-soft)",
+            border: "1px solid rgba(255,71,87,0.2)",
+          }}
+        >
+          <div
+            className="shrink-0 w-9 h-9 rounded-xl flex items-center justify-center"
+            style={{ background: "rgba(255,71,87,0.15)" }}
+          >
+            <AlertTriangle className="w-4 h-4" style={{ color: "var(--tg-danger)" }} />
+          </div>
           <div>
-            <p className="text-sm text-[#ff6b6b] font-semibold">
+            <p className="text-sm font-bold" style={{ color: "var(--tg-danger)" }}>
               {deleteType === "soft" ? "Soft Delete" : "Nuclear Self-Destruct"}
             </p>
-            <p className="text-xs text-[#ff6b6b]/80 mt-1">
+            <p className="text-xs mt-1 leading-relaxed" style={{ color: "var(--tg-text-secondary)" }}>
               {deleteType === "soft"
                 ? "Your account will be suspended for 30 days. You can recover by logging back in during this period."
                 : "Your account and ALL data will be permanently deleted. This cannot be undone."}
             </p>
           </div>
-        </div>
+        </motion.div>
 
+        {/* Confirm input */}
         <div>
-          <label className="text-xs text-[#8696a0] block mb-1">
+          <label className="text-xs font-semibold block mb-1.5" style={{ color: "var(--tg-text-secondary)" }}>
             Type your nickname to confirm
           </label>
           <input
             value={confirmNickname}
             onChange={(e) => setConfirmNickname(e.target.value)}
             placeholder="Enter your nickname"
-            className="w-full bg-[#1e2f3a] text-[#e9edef] text-sm rounded-lg px-3 py-2.5 outline-none placeholder:text-[#8696a0]/50"
+            className="input-base"
+            style={{
+              borderColor: confirmNickname ? "var(--tg-danger)" : "var(--tg-border)",
+              boxShadow: confirmNickname ? "0 0 0 3px var(--tg-danger-soft)" : undefined,
+            }}
           />
         </div>
 
+        {/* Action buttons */}
         <div className="flex gap-2">
-          <button
+          <motion.button
+            whileTap={{ scale: 0.97 }}
             onClick={() => setStep("choose")}
-            className="flex-1 py-2.5 rounded-lg bg-[#1e2f3a] text-[#8696a0] text-sm font-semibold"
+            className="btn-ghost flex-1"
           >
+            <ArrowLeft className="w-4 h-4" />
             Cancel
-          </button>
-          <button
+          </motion.button>
+          <motion.button
+            whileTap={{ scale: 0.97 }}
             onClick={handleDelete}
             disabled={!confirmNickname || submitting}
-            className="flex-1 py-2.5 rounded-lg bg-[#ff6b6b] text-white text-sm font-semibold disabled:opacity-30"
+            className="flex-1 h-11 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 disabled:opacity-40"
+            style={{
+              background: "var(--tg-danger)",
+              color: "#ffffff",
+              cursor: confirmNickname && !submitting ? "pointer" : "not-allowed",
+            }}
           >
-            {submitting ? "Deleting..." : deleteType === "soft" ? "Soft Delete" : "Self-Destruct"}
-          </button>
+            {submitting ? (
+              <div
+                className="h-4 w-4 border-2 rounded-full animate-spin"
+                style={{ borderColor: "#ffffff", borderTopColor: "transparent" }}
+              />
+            ) : deleteType === "soft" ? (
+              <>
+                <ShieldOff className="w-4 h-4" />
+                Soft Delete
+              </>
+            ) : (
+              <>
+                <Trash2 className="w-4 h-4" />
+                Self-Destruct
+              </>
+            )}
+          </motion.button>
         </div>
       </div>
     );
@@ -88,29 +132,66 @@ export function AccountDeletion({ onDeleted }: { onDeleted: () => void }) {
 
   return (
     <div className="space-y-3">
-      {/* Soft Delete */}
-      <button
-        onClick={() => { setDeleteType("soft"); setStep("confirm"); }}
-        className="w-full text-left p-3 rounded-lg bg-[#1e2f3a] hover:bg-[#1e2f3a]/80 transition-colors"
-      >
-        <div className="flex items-center gap-2 mb-1">
-          <ShieldOff className="w-4 h-4 text-[#ff9800]" />
-          <span className="text-sm font-semibold text-[#e9edef]">Soft Delete</span>
+      {/* Danger zone header */}
+      <div className="flex items-center gap-2 mb-1">
+        <div
+          className="w-8 h-8 rounded-lg flex items-center justify-center"
+          style={{ background: "var(--tg-danger-soft)" }}
+        >
+          <AlertTriangle className="w-4 h-4" style={{ color: "var(--tg-danger)" }} />
         </div>
-        <p className="text-xs text-[#8696a0]">Suspend your account for 30 days. You can recover it by logging back in.</p>
-      </button>
+        <div>
+          <p className="text-sm font-bold" style={{ color: "var(--tg-danger)" }}>Danger Zone</p>
+          <p className="text-[10px]" style={{ color: "var(--tg-text-tertiary)" }}>These actions are irreversible</p>
+        </div>
+      </div>
+
+      {/* Soft Delete */}
+      <motion.button
+        whileTap={{ scale: 0.98 }}
+        onClick={() => { setDeleteType("soft"); setStep("confirm"); }}
+        className="surface-card-interactive w-full text-left p-4"
+      >
+        <div className="flex items-center gap-3">
+          <div
+            className="shrink-0 w-10 h-10 rounded-xl flex items-center justify-center"
+            style={{ background: "var(--tg-warning-soft)" }}
+          >
+            <ShieldOff className="w-5 h-5" style={{ color: "var(--tg-warning)" }} />
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-semibold" style={{ color: "var(--tg-text)" }}>Soft Delete</p>
+            <p className="text-xs mt-0.5" style={{ color: "var(--tg-text-secondary)" }}>
+              Suspend for 30 days. Recover by logging back in.
+            </p>
+          </div>
+        </div>
+      </motion.button>
 
       {/* Nuclear Delete */}
-      <button
+      <motion.button
+        whileTap={{ scale: 0.98 }}
         onClick={() => { setDeleteType("nuclear"); setStep("confirm"); }}
-        className="w-full text-left p-3 rounded-lg bg-[#1e2f3a] hover:bg-[#ff6b6b]/5 border border-[#ff6b6b]/10 transition-colors"
+        className="surface-card-interactive w-full text-left p-4"
+        style={{
+          borderColor: "rgba(255,71,87,0.15)",
+        }}
       >
-        <div className="flex items-center gap-2 mb-1">
-          <Trash2 className="w-4 h-4 text-[#ff6b6b]" />
-          <span className="text-sm font-semibold text-[#ff6b6b]">Nuclear Self-Destruct</span>
+        <div className="flex items-center gap-3">
+          <div
+            className="shrink-0 w-10 h-10 rounded-xl flex items-center justify-center"
+            style={{ background: "var(--tg-danger-soft)" }}
+          >
+            <Trash2 className="w-5 h-5" style={{ color: "var(--tg-danger)" }} />
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-semibold" style={{ color: "var(--tg-danger)" }}>Nuclear Self-Destruct</p>
+            <p className="text-xs mt-0.5" style={{ color: "var(--tg-text-secondary)" }}>
+              Permanently delete all data. Cannot be undone.
+            </p>
+          </div>
         </div>
-        <p className="text-xs text-[#8696a0]">Permanently delete your account and all data. This cannot be undone.</p>
-      </button>
+      </motion.button>
     </div>
   );
 }

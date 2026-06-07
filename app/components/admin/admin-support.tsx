@@ -1,12 +1,30 @@
 // @ts-nocheck
 // ============================================
 // GNECT Admin Support — Support DM management
+// "Dark Bluish Telegram-Style with Ninja Glassmorphism"
 // ============================================
 
 import { useState, useEffect } from "react";
-import { LifeBuoy, Send, X, ChevronLeft, Trash2 } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { LifeBuoy, Send, X, ChevronLeft, Trash2, XCircle, Clock, CheckCheck, MessageCircle } from "lucide-react";
 import { authFetch } from "~/lib/store";
 import { toast } from "sonner";
+
+const statusStyles: Record<string, { bg: string; fg: string }> = {
+  open: { bg: "rgba(79, 195, 247, 0.12)", fg: "#4fc3f7" },
+  replied: { bg: "var(--tg-accent-soft)", fg: "var(--tg-accent)" },
+  closed: { bg: "rgba(107, 127, 149, 0.12)", fg: "var(--tg-text-secondary)" },
+};
+
+const containerVariants = {
+  hidden: { opacity: 0 },
+  show: { opacity: 1, transition: { staggerChildren: 0.04 } },
+};
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 8 },
+  show: { opacity: 1, y: 0, transition: { type: "spring", damping: 22, stiffness: 300 } },
+};
 
 export function AdminSupport() {
   const [conversations, setConversations] = useState<any[]>([]);
@@ -72,96 +90,163 @@ export function AdminSupport() {
     } catch {}
   };
 
-  // Detail view
+  // Detail view — Chat-style conversation
   if (selectedConv) {
+    const convStatusStyle = statusStyles[selectedConv.status] || statusStyles.open;
     return (
       <div className="h-full flex flex-col">
-        <div className="shrink-0 flex items-center gap-2 px-3 py-2 border-b border-[#1e2f3a]">
-          <button onClick={() => setSelectedConv(null)} className="p-1 rounded hover:bg-[#1e2f3a]">
-            <ChevronLeft className="w-4 h-4 text-[#00a884]" />
-          </button>
+        {/* Chat header */}
+        <div
+          className="glass shrink-0 flex items-center gap-3 px-4 py-3"
+          style={{ borderBottom: "1px solid var(--tg-border)" }}
+        >
+          <motion.button
+            whileTap={{ scale: 0.9 }}
+            onClick={() => setSelectedConv(null)}
+            className="p-2 rounded-xl"
+            style={{ background: "var(--tg-accent-soft)", color: "var(--tg-accent)" }}
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </motion.button>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-semibold text-[#e9edef] truncate">{selectedConv.subject}</p>
-            <p className="text-[10px] text-[#8696a0]">{selectedConv.user?.nickname} · {selectedConv.status}</p>
+            <p className="text-sm font-bold truncate" style={{ color: "var(--tg-text)" }}>{selectedConv.subject}</p>
+            <div className="flex items-center gap-2">
+              <span className="text-[11px]" style={{ color: "var(--tg-text-tertiary)" }}>{selectedConv.user?.nickname}</span>
+              <span className="chip" style={{ background: convStatusStyle.bg, color: convStatusStyle.fg, border: "none" }}>
+                {selectedConv.status}
+              </span>
+            </div>
           </div>
-          <div className="flex gap-1">
-            <button onClick={() => handleClose(selectedConv.id)} className="px-2 py-1 rounded text-[10px] bg-[#ff9800]/20 text-[#ff9800] font-semibold">Close</button>
-            <button onClick={() => handleDelete(selectedConv.id)} className="p-1 text-[#8696a0] hover:text-[#ff6b6b]"><Trash2 className="w-3.5 h-3.5" /></button>
+          <div className="flex gap-1.5">
+            <motion.button
+              whileTap={{ scale: 0.93 }}
+              onClick={() => handleClose(selectedConv.id)}
+              className="chip"
+              style={{ background: "var(--tg-warning-soft)", color: "var(--tg-warning)", border: "none" }}
+            >
+              <XCircle className="w-3 h-3" /> Close
+            </motion.button>
+            <motion.button
+              whileTap={{ scale: 0.9 }}
+              onClick={() => handleDelete(selectedConv.id)}
+              className="p-1.5 rounded-lg"
+              style={{ color: "var(--tg-text-tertiary)" }}
+            >
+              <Trash2 className="w-4 h-4" />
+            </motion.button>
           </div>
         </div>
 
-        <div className="flex-1 min-h-0 overflow-y-auto p-3 space-y-2">
+        {/* Messages */}
+        <div className="flex-1 min-h-0 overflow-y-auto p-4 space-y-3" style={{ WebkitOverflowScrolling: "touch" }}>
           {(selectedConv.messages || []).map((msg: any) => (
-            <div key={msg.id} className={`flex ${msg.isFromAdmin ? "justify-end" : "justify-start"}`}>
-              <div className={`max-w-[80%] rounded-lg px-3 py-2 ${
-                msg.isFromAdmin ? "bg-[#00a884]/20 text-[#e9edef]" : "bg-[#1e2f3a] text-[#e9edef]"
-              }`}>
-                <p className="text-xs leading-relaxed">{msg.content}</p>
-                <p className="text-[10px] text-[#8696a0] mt-0.5">
+            <motion.div
+              key={msg.id}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              className={`flex ${msg.isFromAdmin ? "justify-end" : "justify-start"}`}
+            >
+              <div
+                className={`max-w-[80%] px-4 py-2.5 ${
+                  msg.isFromAdmin ? "bubble-sent" : "bubble-received"
+                }`}
+                style={{ border: msg.isFromAdmin ? "none" : "1px solid var(--tg-border)" }}
+              >
+                <p className="text-sm leading-relaxed" style={{ color: "var(--tg-text)" }}>{msg.content}</p>
+                <p className="text-[10px] mt-1" style={{ color: "var(--tg-text-tertiary)" }}>
                   {msg.isFromAdmin ? "Admin" : selectedConv.user?.nickname} · {new Date(msg.createdAt).toLocaleString()}
                 </p>
               </div>
-            </div>
+            </motion.div>
           ))}
         </div>
 
-        <div className="shrink-0 border-t border-[#1e2f3a] p-2 flex gap-2">
+        {/* Reply input */}
+        <div
+          className="shrink-0 p-3 flex gap-2 items-center"
+          style={{ borderTop: "1px solid var(--tg-border)", background: "var(--tg-bg-secondary)" }}
+        >
           <input
             value={replyText}
             onChange={(e) => setReplyText(e.target.value)}
             placeholder="Reply..."
-            className="flex-1 bg-[#1e2f3a] text-[#e9edef] text-sm rounded-full px-3 py-2 outline-none placeholder:text-[#8696a0]/50"
+            className="input-base flex-1"
+            style={{ borderRadius: "var(--radius-full)" }}
             onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && handleReply()}
           />
-          <button onClick={handleReply} disabled={!replyText.trim() || sending} className="p-2 rounded-full bg-[#00a884] text-[#0a1014] disabled:opacity-30">
+          <motion.button
+            whileTap={{ scale: 0.9 }}
+            onClick={handleReply}
+            disabled={!replyText.trim() || sending}
+            className="btn-primary"
+            style={{ width: "2.75rem", padding: 0, borderRadius: "var(--radius-full)", opacity: !replyText.trim() || sending ? 0.4 : 1 }}
+          >
             <Send className="w-4 h-4" />
-          </button>
+          </motion.button>
         </div>
       </div>
     );
   }
 
+  // List view
   return (
-    <div className="p-3 space-y-3">
-      <div className="flex gap-2">
-        {["", "open", "replied", "closed"].map((s) => (
-          <button
-            key={s || "all"}
-            onClick={() => setStatusFilter(s)}
-            className={`px-2.5 py-1 rounded-full text-[10px] font-semibold ${
-              statusFilter === s ? "bg-[#00a884]/20 text-[#00a884]" : "bg-[#1e2f3a] text-[#8696a0]"
-            }`}
-          >{s || "All"}</button>
+    <div className="p-4 space-y-4">
+      {/* Status filter */}
+      <div className="flex gap-1.5 overflow-x-auto" style={{ scrollbarWidth: "none" }}>
+        {[
+          { key: "", label: "All", icon: MessageCircle },
+          { key: "open", label: "Open", icon: Clock },
+          { key: "replied", label: "Replied", icon: CheckCheck },
+          { key: "closed", label: "Closed", icon: XCircle },
+        ].map((s) => (
+          <motion.button
+            key={s.key || "all"}
+            whileTap={{ scale: 0.95 }}
+            onClick={() => setStatusFilter(s.key)}
+            className={`chip ${statusFilter === s.key ? "chip-active" : "chip-default"}`}
+          >
+            <s.icon className="w-3 h-3" />
+            {s.label}
+          </motion.button>
         ))}
       </div>
 
       {loading ? (
-        <div className="flex justify-center py-10"><div className="animate-spin h-5 w-5 border-2 border-[#00a884] border-t-transparent rounded-full" /></div>
-      ) : conversations.length === 0 ? (
-        <p className="text-center py-10 text-sm text-[#8696a0]">No support tickets</p>
-      ) : (
-        <div className="space-y-2">
-          {conversations.map((conv) => (
-            <div
-              key={conv.id}
-              onClick={() => fetchConversation(conv.id)}
-              className="bg-[#1e2f3a] rounded-lg p-3 cursor-pointer hover:bg-[#1e2f3a]/80 active:bg-[#1e2f3a]/60 transition-colors"
-            >
-              <div className="flex items-center justify-between mb-1">
-                <span className="text-sm font-semibold text-[#e9edef]">{conv.subject}</span>
-                <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full ${
-                  conv.status === "open" ? "bg-[#4fc3f7]/20 text-[#4fc3f7]" :
-                  conv.status === "replied" ? "bg-[#00a884]/20 text-[#00a884]" :
-                  "bg-[#8696a0]/20 text-[#8696a0]"
-                }`}>{conv.status}</span>
-              </div>
-              <p className="text-xs text-[#8696a0]">{conv.user?.nickname} · {conv.user?.region}</p>
-              {conv.last_message && (
-                <p className="text-xs text-[#8696a0]/60 mt-1 line-clamp-1">{conv.last_message.content}</p>
-              )}
-            </div>
-          ))}
+        <div className="flex justify-center py-10">
+          <div className="animate-spin h-5 w-5 border-2 border-t-transparent rounded-full" style={{ borderColor: "var(--tg-accent)", borderTopColor: "transparent" }} />
         </div>
+      ) : conversations.length === 0 ? (
+        <div className="text-center py-16">
+          <LifeBuoy className="w-10 h-10 mx-auto mb-3" style={{ color: "var(--tg-text-tertiary)" }} />
+          <p className="text-sm font-medium" style={{ color: "var(--tg-text-secondary)" }}>No support tickets</p>
+        </div>
+      ) : (
+        <AnimatePresence>
+          <motion.div variants={containerVariants} initial="hidden" animate="show" className="space-y-3">
+            {conversations.map((conv) => {
+              const convStatusStyle = statusStyles[conv.status] || statusStyles.open;
+              return (
+                <motion.div
+                  key={conv.id}
+                  variants={itemVariants}
+                  onClick={() => fetchConversation(conv.id)}
+                  className="surface-card-interactive p-4 cursor-pointer space-y-1.5"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-sm font-bold truncate" style={{ color: "var(--tg-text)" }}>{conv.subject}</span>
+                    <span className="chip shrink-0" style={{ background: convStatusStyle.bg, color: convStatusStyle.fg, border: "none" }}>
+                      {conv.status}
+                    </span>
+                  </div>
+                  <p className="text-[11px]" style={{ color: "var(--tg-text-secondary)" }}>{conv.user?.nickname} · {conv.user?.region}</p>
+                  {conv.last_message && (
+                    <p className="text-xs truncate" style={{ color: "var(--tg-text-tertiary)" }}>{conv.last_message.content}</p>
+                  )}
+                </motion.div>
+              );
+            })}
+          </motion.div>
+        </AnimatePresence>
       )}
     </div>
   );

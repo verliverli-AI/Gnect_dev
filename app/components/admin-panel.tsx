@@ -1,15 +1,15 @@
 // @ts-nocheck
 // ============================================
 // GNECT Admin Panel — Full admin control panel
+// "Dark Bluish Telegram-Style with Ninja Glassmorphism"
 // Tabs: Dashboard, Users, Reports, Community, Broadcasts, Feedback, Errors, Support, Log
-// Telegram dark theme
 // ============================================
 
 import { useState } from "react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   LayoutDashboard, Users, AlertTriangle, MessageSquare, Megaphone,
-  Lightbulb, Bug, LifeBuoy, ScrollText, ChevronLeft,
+  Lightbulb, Bug, LifeBuoy, ScrollText, ChevronLeft, Shield,
 } from "lucide-react";
 import { AdminDashboard } from "./admin/admin-dashboard";
 import { AdminUsers } from "./admin/admin-users";
@@ -40,50 +40,78 @@ export function AdminPanel({ onClose }: { onClose: () => void }) {
 
   return (
     <motion.div
-      initial={{ x: "100%" }}
-      animate={{ x: 0 }}
-      exit={{ x: "100%" }}
-      transition={{ type: "spring", damping: 25, stiffness: 300 }}
-      className="fixed inset-0 z-50 bg-[#0d161b] flex flex-col"
+      initial={{ y: "100%" }}
+      animate={{ y: 0 }}
+      exit={{ y: "100%" }}
+      transition={{ type: "spring", damping: 28, stiffness: 320 }}
+      className="fixed inset-0 z-50 flex flex-col"
+      style={{ background: "var(--tg-bg)" }}
     >
-      {/* Header */}
-      <div className="shrink-0 flex items-center gap-2 px-3 py-2.5 border-b border-[#1e2f3a] bg-[#0d161b]">
-        <button onClick={onClose} className="p-1.5 rounded-full hover:bg-[#1e2f3a] transition-colors">
-          <ChevronLeft className="w-5 h-5 text-[#00a884]" />
-        </button>
-        <h2 className="text-base font-bold text-[#e9edef]">Admin Panel</h2>
-        <span className="ml-auto text-[10px] font-semibold tracking-wider text-[#00a884]/60 uppercase">Boss Mode</span>
+      {/* Glass Header */}
+      <div className="glass shrink-0 flex items-center gap-3 px-4 py-3" style={{ borderBottom: "1px solid var(--tg-border)" }}>
+        <motion.button
+          onClick={onClose}
+          whileTap={{ scale: 0.9 }}
+          className="p-2 rounded-xl transition-colors"
+          style={{ background: "var(--tg-accent-soft)", color: "var(--tg-accent)" }}
+        >
+          <ChevronLeft className="w-5 h-5" />
+        </motion.button>
+        <div className="flex-1 min-w-0">
+          <h2 className="text-base font-bold" style={{ color: "var(--tg-text)" }}>Admin Panel</h2>
+          <p className="text-[10px] font-semibold tracking-wider uppercase" style={{ color: "var(--tg-text-tertiary)" }}>GNECT Control Center</p>
+        </div>
+        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full" style={{ background: "var(--tg-accent-soft)" }}>
+          <Shield className="w-3.5 h-3.5" style={{ color: "var(--tg-accent)" }} />
+          <span className="text-[10px] font-bold tracking-wider uppercase" style={{ color: "var(--tg-accent)" }}>Boss</span>
+        </div>
       </div>
 
-      {/* Tab bar */}
-      <div className="shrink-0 flex overflow-x-auto border-b border-[#1e2f3a] bg-[#0d161b] no-scrollbar">
+      {/* Tab bar with chip navigation */}
+      <div
+        className="shrink-0 flex items-center gap-1.5 px-3 py-2 overflow-x-auto"
+        style={{
+          background: "var(--tg-bg-secondary)",
+          borderBottom: "1px solid var(--tg-border)",
+          WebkitOverflowScrolling: "touch",
+          scrollbarWidth: "none",
+        }}
+      >
         {tabs.map((tab) => (
-          <button
+          <motion.button
             key={tab.key}
             onClick={() => setActiveTab(tab.key)}
-            className={`flex items-center gap-1 px-3 py-2 text-xs font-semibold whitespace-nowrap transition-colors border-b-2 ${
-              activeTab === tab.key
-                ? "text-[#00a884] border-[#00a884]"
-                : "text-[#8696a0] border-transparent hover:text-[#e9edef]"
-            }`}
+            whileTap={{ scale: 0.95 }}
+            className={`chip ${activeTab === tab.key ? "chip-active" : "chip-default"}`}
           >
-            <tab.icon className="w-3.5 h-3.5" />
+            <tab.icon className="w-3 h-3" />
             {tab.label}
-          </button>
+          </motion.button>
         ))}
       </div>
 
       {/* Content */}
-      <div className="flex-1 min-h-0 overflow-y-auto">
-        {activeTab === "dashboard" && <AdminDashboard />}
-        {activeTab === "users" && <AdminUsers />}
-        {activeTab === "reports" && <AdminReports />}
-        {activeTab === "community" && <AdminCommunity />}
-        {activeTab === "broadcasts" && <AdminBroadcasts />}
-        {activeTab === "feedback" && <AdminFeedback />}
-        {activeTab === "errors" && <AdminErrors />}
-        {activeTab === "support" && <AdminSupport />}
-        {activeTab === "log" && <AdminActionLog />}
+      <div className="flex-1 min-h-0 overflow-y-auto" style={{ WebkitOverflowScrolling: "touch" }}>
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activeTab}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.15 }}
+            className="h-full"
+          >
+            {activeTab === "dashboard" && <AdminDashboard />}
+            {activeTab === "users" && <AdminUsers />}
+            {activeTab === "reports" && <AdminReports />}
+            {activeTab === "community" && <AdminCommunity />}
+            {activeTab === "broadcasts" && <AdminBroadcasts />}
+            {activeTab === "feedback" && <AdminFeedback />}
+            {activeTab === "errors" && <AdminErrors />}
+            {activeTab === "support" && <AdminSupport />}
+            {activeTab === "log" && <AdminActionLog />}
+          </motion.div>
+        </AnimatePresence>
       </div>
     </motion.div>
   );

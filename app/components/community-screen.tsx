@@ -2,12 +2,12 @@
 // ============================================
 // GNECT Community Screen — Reddit-style anonymous posts
 // SFW/NSFW tabs, create post, upvote, comment
-// Telegram dark theme
+// Premium "Dark Bluish Telegram-Style"
 // ============================================
 
 import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { MessageSquare, ArrowBigUp, ArrowBigDown, Flag, Pin, Clock, Plus, X, Send, Trash2, ChevronDown } from "lucide-react";
+import { MessageSquare, ArrowBigUp, ArrowBigDown, Flag, Pin, Clock, Plus, X, Send, Trash2, ChevronDown, Loader2 } from "lucide-react";
 import { authFetch, useAuthStore } from "~/lib/store";
 import { toast } from "sonner";
 import { PostCard } from "./community/post-card";
@@ -130,55 +130,54 @@ export function CommunityScreen() {
     { key: "my", label: "My Posts" },
   ];
 
-  const categories: { key: Category; label: string; color: string }[] = [
-    { key: "all", label: "All", color: "text-[#8696a0]" },
-    { key: "SFW", label: "SFW", color: "text-[#00a884]" },
-    { key: "NSFW", label: "NSFW", color: "text-[#ff6b6b]" },
+  const categories: { key: Category; label: string }[] = [
+    { key: "all", label: "All" },
+    { key: "SFW", label: "SFW" },
+    { key: "NSFW", label: "NSFW" },
   ];
 
   return (
     <div className="h-full flex flex-col" style={{ background: "var(--tg-bg)" }}>
-      {/* Header */}
-      <div className="shrink-0 px-3 pt-2 pb-1 border-b border-[#1e2f3a]">
-        <div className="flex items-center justify-between mb-2">
-          <h2 className="text-lg font-bold text-[#e9edef]">Community</h2>
+      {/* ---- Header ---- */}
+      <div className="shrink-0 px-4 pt-3 pb-2" style={{ borderBottom: "1px solid var(--tg-border)" }}>
+        <div className="flex items-center justify-between mb-3">
+          <h2 className="text-lg font-bold gradient-text">Community</h2>
           <button
             onClick={() => setShowCreate(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#00a884] text-[#0a1014] text-xs font-semibold active:scale-95 transition-transform"
+            className="btn-primary"
+            style={{ fontSize: "0.75rem", height: "2.25rem", padding: "0 0.875rem", borderRadius: "var(--radius-full)" }}
           >
             <Plus className="w-3.5 h-3.5" />
             Post ({dailyCount}/{dailyLimit})
           </button>
         </div>
 
-        {/* Category tabs */}
+        {/* Category chips */}
         <div className="flex gap-1.5 mb-2">
           {categories.map((cat) => (
             <button
               key={cat.key}
               onClick={() => setCategory(cat.key)}
-              className={`px-3 py-1 rounded-full text-xs font-semibold transition-colors ${
-                category === cat.key
-                  ? `bg-[#1e2f3a] ${cat.color}`
-                  : "text-[#8696a0] hover:bg-[#1e2f3a]/50"
-              }`}
+              className={`chip ${category === cat.key ? "chip-active" : "chip-default"}`}
+              style={{
+                fontSize: "0.6875rem",
+                ...(cat.key === "NSFW" && category !== cat.key ? { color: "var(--tg-danger)" } : {}),
+                ...(cat.key === "NSFW" && category === cat.key ? { background: "var(--tg-danger)", color: "#fff" } : {}),
+              }}
             >
               {cat.label}
             </button>
           ))}
         </div>
 
-        {/* Sort tabs */}
-        <div className="flex gap-1">
+        {/* Sort chips */}
+        <div className="flex gap-1.5">
           {tabs.map((t) => (
             <button
               key={t.key}
               onClick={() => setTab(t.key)}
-              className={`px-3 py-1 rounded-full text-xs font-semibold transition-colors ${
-                tab === t.key
-                  ? "bg-[#00a884]/20 text-[#00a884]"
-                  : "text-[#8696a0] hover:bg-[#1e2f3a]/50"
-              }`}
+              className={`chip ${tab === t.key ? "chip-active" : "chip-default"}`}
+              style={{ fontSize: "0.6875rem" }}
             >
               {t.label}
             </button>
@@ -186,7 +185,7 @@ export function CommunityScreen() {
         </div>
       </div>
 
-      {/* Posts List or Detail */}
+      {/* ---- Posts List or Detail ---- */}
       <div className="flex-1 min-h-0 overflow-y-auto">
         <AnimatePresence mode="wait">
           {selectedPostId ? (
@@ -206,30 +205,34 @@ export function CommunityScreen() {
             >
               {loading ? (
                 <div className="flex items-center justify-center py-20">
-                  <div className="animate-spin h-6 w-6 border-2 border-[#00a884] border-t-transparent rounded-full" />
+                  <Loader2 className="w-6 h-6 animate-spin" style={{ color: "var(--tg-accent)" }} />
                 </div>
               ) : posts.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-20 text-[#8696a0]">
-                  <MessageSquare className="w-10 h-10 mb-3 opacity-30" />
-                  <p className="text-sm">No posts yet</p>
-                  <p className="text-xs mt-1 opacity-60">Be the first to share something!</p>
+                <div className="flex flex-col items-center justify-center py-20" style={{ color: "var(--tg-text-secondary)" }}>
+                  <div className="w-14 h-14 rounded-2xl flex items-center justify-center mb-3" style={{ background: "var(--tg-accent-soft)" }}>
+                    <MessageSquare className="w-7 h-7" style={{ color: "var(--tg-accent)", opacity: 0.5 }} />
+                  </div>
+                  <p className="text-sm font-medium" style={{ color: "var(--tg-text)" }}>No posts yet</p>
+                  <p className="text-xs mt-1" style={{ color: "var(--tg-text-secondary)" }}>Be the first to share something!</p>
                 </div>
               ) : (
-                <div className="divide-y divide-[#1e2f3a]">
+                <div className="space-y-2 px-3 py-3">
                   {posts.map((post) => (
-                    <PostCard
-                      key={post.id}
-                      post={post}
-                      onTap={() => setSelectedPostId(post.id)}
-                      onUpvote={handleUpvote}
-                      onDeleted={handlePostDeleted}
-                    />
+                    <div key={post.id} className="surface-card-interactive" onClick={() => setSelectedPostId(post.id)} style={{ cursor: "pointer" }}>
+                      <PostCard
+                        post={post}
+                        onTap={() => setSelectedPostId(post.id)}
+                        onUpvote={handleUpvote}
+                        onDeleted={handlePostDeleted}
+                      />
+                    </div>
                   ))}
                   {nextCursor && (
                     <button
                       onClick={loadMore}
                       disabled={loadingMore}
-                      className="w-full py-3 text-xs text-[#00a884] font-semibold hover:bg-[#1e2f3a]/30 transition-colors"
+                      className="btn-ghost w-full text-xs"
+                      style={{ color: "var(--tg-accent)" }}
                     >
                       {loadingMore ? "Loading..." : "Load more"}
                     </button>
@@ -241,7 +244,7 @@ export function CommunityScreen() {
         </AnimatePresence>
       </div>
 
-      {/* Create Post Sheet */}
+      {/* ---- Create Post Sheet ---- */}
       <AnimatePresence>
         {showCreate && (
           <CreatePostSheet

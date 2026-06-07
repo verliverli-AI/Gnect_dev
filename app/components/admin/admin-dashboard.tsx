@@ -1,11 +1,12 @@
 // @ts-nocheck
 // ============================================
 // GNECT Admin Dashboard — Stats + overview
-// Telegram dark theme
+// "Dark Bluish Telegram-Style with Ninja Glassmorphism"
 // ============================================
 
 import { useState, useEffect } from "react";
-import { Users, UserPlus, MessageSquare, AlertTriangle, Bug, Lightbulb, Wifi, Globe } from "lucide-react";
+import { motion } from "framer-motion";
+import { Users, UserPlus, MessageSquare, AlertTriangle, Bug, Lightbulb, Wifi, Globe, TrendingUp } from "lucide-react";
 import { authFetch } from "~/lib/store";
 
 interface DashboardData {
@@ -17,6 +18,16 @@ interface DashboardData {
   regionBreakdown: { region: string; count: number; country: string; countryFlag: string }[];
   countryBreakdown: { country: string; flag: string; count: number }[];
 }
+
+const containerVariants = {
+  hidden: { opacity: 0 },
+  show: { opacity: 1, transition: { staggerChildren: 0.04 } },
+};
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 12, scale: 0.97 },
+  show: { opacity: 1, y: 0, scale: 1, transition: { type: "spring", damping: 20, stiffness: 300 } },
+};
 
 export function AdminDashboard() {
   const [data, setData] = useState<DashboardData | null>(null);
@@ -33,75 +44,113 @@ export function AdminDashboard() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20">
-        <div className="animate-spin h-6 w-6 border-2 border-[#00a884] border-t-transparent rounded-full" />
+        <div className="animate-spin h-6 w-6 border-2 border-t-transparent rounded-full" style={{ borderColor: "var(--tg-accent)", borderTopColor: "transparent" }} />
       </div>
     );
   }
 
-  if (!data) return <p className="text-center py-10 text-[#8696a0]">Failed to load dashboard</p>;
+  if (!data) return <p className="text-center py-10 text-sm" style={{ color: "var(--tg-text-secondary)" }}>Failed to load dashboard</p>;
 
   const stats = [
-    { label: "Total Users", value: data.users.total, icon: Users, color: "text-[#00a884]" },
-    { label: "Online Now", value: data.users.online, icon: Wifi, color: "text-[#4fc3f7]" },
-    { label: "New Today", value: data.users.newToday, icon: UserPlus, color: "text-[#81c784]" },
-    { label: "New This Week", value: data.users.newThisWeek, icon: UserPlus, color: "text-[#aed581]" },
-    { label: "Total Chats", value: data.content.totalChats, icon: MessageSquare, color: "text-[#ffb74d]" },
-    { label: "Total Messages", value: data.content.totalMessages, icon: MessageSquare, color: "text-[#ff8a65]" },
-    { label: "Community Posts", value: data.content.totalCommunityPosts, icon: MessageSquare, color: "text-[#ba68c8]" },
-    { label: "User Reports", value: data.reports.pendingUserReports, icon: AlertTriangle, color: "text-[#ff6b6b]" },
-    { label: "Post Reports", value: data.reports.pendingPostReports, icon: AlertTriangle, color: "text-[#ef5350]" },
-    { label: "Unresolved Errors", value: data.errors.unresolved, icon: Bug, color: "text-[#ff7043]" },
-    { label: "New Feedback", value: data.feedback.newCount, icon: Lightbulb, color: "text-[#ffd54f]" },
+    { label: "Total Users", value: data.users.total, icon: Users, accent: true },
+    { label: "Online Now", value: data.users.online, icon: Wifi, accent: false },
+    { label: "New Today", value: data.users.newToday, icon: UserPlus, accent: false },
+    { label: "New This Week", value: data.users.newThisWeek, icon: TrendingUp, accent: false },
+    { label: "Total Chats", value: data.content.totalChats, icon: MessageSquare, accent: false },
+    { label: "Total Messages", value: data.content.totalMessages, icon: MessageSquare, accent: false },
+    { label: "Community Posts", value: data.content.totalCommunityPosts, icon: MessageSquare, accent: false },
+    { label: "User Reports", value: data.reports.pendingUserReports, icon: AlertTriangle, accent: false, danger: true },
+    { label: "Post Reports", value: data.reports.pendingPostReports, icon: AlertTriangle, accent: false, danger: true },
+    { label: "Unresolved Errors", value: data.errors.unresolved, icon: Bug, accent: false, danger: true },
+    { label: "New Feedback", value: data.feedback.newCount, icon: Lightbulb, accent: false },
   ];
 
   return (
-    <div className="p-4 space-y-4">
+    <motion.div
+      variants={containerVariants}
+      initial="hidden"
+      animate="show"
+      className="p-4 space-y-4"
+    >
       {/* Stats Grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
         {stats.map((stat) => (
-          <div key={stat.label} className="bg-[#1e2f3a] rounded-lg p-3">
-            <div className="flex items-center gap-1.5 mb-1">
-              <stat.icon className={`w-3.5 h-3.5 ${stat.color}`} />
-              <span className="text-[10px] text-[#8696a0] font-medium">{stat.label}</span>
+          <motion.div
+            key={stat.label}
+            variants={itemVariants}
+            className="surface-card p-4 relative overflow-hidden"
+          >
+            {/* Subtle glow effect for accent cards */}
+            {stat.accent && (
+              <div
+                className="absolute inset-0 pointer-events-none"
+                style={{ background: "var(--tg-accent-glow)" }}
+              />
+            )}
+            <div className="relative z-10">
+              <div className="flex items-center gap-2 mb-2">
+                <div
+                  className="w-7 h-7 rounded-lg flex items-center justify-center"
+                  style={{
+                    background: stat.danger ? "var(--tg-danger-soft)" : "var(--tg-accent-soft)",
+                  }}
+                >
+                  <stat.icon
+                    className="w-3.5 h-3.5"
+                    style={{ color: stat.danger ? "var(--tg-danger)" : "var(--tg-accent)" }}
+                  />
+                </div>
+                <span className="text-[10px] font-semibold tracking-wide uppercase" style={{ color: "var(--tg-text-tertiary)" }}>
+                  {stat.label}
+                </span>
+              </div>
+              <p className={`text-2xl font-bold ${stat.accent ? "gradient-text" : ""}`} style={!stat.accent ? { color: "var(--tg-text)" } : undefined}>
+                {stat.value.toLocaleString()}
+              </p>
             </div>
-            <p className="text-lg font-bold text-[#e9edef]">{stat.value.toLocaleString()}</p>
-          </div>
+          </motion.div>
         ))}
       </div>
 
       {/* Country Breakdown */}
       {data.countryBreakdown.length > 0 && (
-        <div className="bg-[#1e2f3a] rounded-lg p-3">
-          <h3 className="text-xs font-semibold text-[#8696a0] mb-2 flex items-center gap-1">
-            <Globe className="w-3.5 h-3.5" /> Countries
+        <motion.div variants={itemVariants} className="surface-card p-4">
+          <h3 className="text-xs font-bold tracking-wide uppercase mb-3 flex items-center gap-2" style={{ color: "var(--tg-text-secondary)" }}>
+            <div className="w-6 h-6 rounded-md flex items-center justify-center" style={{ background: "var(--tg-accent-soft)" }}>
+              <Globe className="w-3.5 h-3.5" style={{ color: "var(--tg-accent)" }} />
+            </div>
+            Countries
           </h3>
-          <div className="space-y-1.5">
-            {data.countryBreakdown.map((c) => (
-              <div key={c.country} className="flex items-center justify-between text-sm">
-                <span className="text-[#e9edef]">{c.flag} {c.country}</span>
-                <span className="text-[#8696a0] font-semibold">{c.count}</span>
+          <div className="space-y-2">
+            {data.countryBreakdown.map((c, i) => (
+              <div key={c.country} className="flex items-center justify-between py-1.5" style={{ borderBottom: i < data.countryBreakdown.length - 1 ? "1px solid var(--tg-divider)" : "none" }}>
+                <span className="text-sm" style={{ color: "var(--tg-text)" }}>{c.flag} {c.country}</span>
+                <span className="text-sm font-bold" style={{ color: "var(--tg-accent)" }}>{c.count}</span>
               </div>
             ))}
           </div>
-        </div>
+        </motion.div>
       )}
 
       {/* Region Breakdown */}
       {data.regionBreakdown.length > 0 && (
-        <div className="bg-[#1e2f3a] rounded-lg p-3">
-          <h3 className="text-xs font-semibold text-[#8696a0] mb-2 flex items-center gap-1">
-            <Globe className="w-3.5 h-3.5" /> Top Regions
+        <motion.div variants={itemVariants} className="surface-card p-4">
+          <h3 className="text-xs font-bold tracking-wide uppercase mb-3 flex items-center gap-2" style={{ color: "var(--tg-text-secondary)" }}>
+            <div className="w-6 h-6 rounded-md flex items-center justify-center" style={{ background: "var(--tg-accent-soft)" }}>
+              <Globe className="w-3.5 h-3.5" style={{ color: "var(--tg-accent)" }} />
+            </div>
+            Top Regions
           </h3>
-          <div className="space-y-1.5">
-            {data.regionBreakdown.map((r) => (
-              <div key={r.region} className="flex items-center justify-between text-sm">
-                <span className="text-[#e9edef]">{r.countryFlag} {r.region}</span>
-                <span className="text-[#8696a0] font-semibold">{r.count}</span>
+          <div className="space-y-2">
+            {data.regionBreakdown.map((r, i) => (
+              <div key={r.region} className="flex items-center justify-between py-1.5" style={{ borderBottom: i < data.regionBreakdown.length - 1 ? "1px solid var(--tg-divider)" : "none" }}>
+                <span className="text-sm" style={{ color: "var(--tg-text)" }}>{r.countryFlag} {r.region}</span>
+                <span className="text-sm font-bold" style={{ color: "var(--tg-accent)" }}>{r.count}</span>
               </div>
             ))}
           </div>
-        </div>
+        </motion.div>
       )}
-    </div>
+    </motion.div>
   );
 }

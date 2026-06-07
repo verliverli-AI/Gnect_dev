@@ -1,11 +1,11 @@
 // @ts-nocheck
 // ============================================
 // GNECT Post Detail View — Full post with comments
-// Telegram dark theme
+// "Dark Bluish Telegram-Style with Ninja Glassmorphism"
 // ============================================
 
-import { useState, useEffect } from "react";
-import { motion } from "framer-motion";
+import { useState, useEffect, useRef } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { ArrowBigUp, ArrowLeft, MessageSquare, Clock, Pin, Send, Trash2, Flag, X } from "lucide-react";
 import { authFetch } from "~/lib/store";
 import { toast } from "sonner";
@@ -56,6 +56,7 @@ export function PostDetailView({ postId, onBack, onDeleted, onUpvote }: PostDeta
   const [commentText, setCommentText] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [showReport, setShowReport] = useState(false);
+  const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     fetchPost();
@@ -146,8 +147,11 @@ export function PostDetailView({ postId, onBack, onDeleted, onUpvote }: PostDeta
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-20">
-        <div className="animate-spin h-6 w-6 border-2 border-[#00a884] border-t-transparent rounded-full" />
+      <div className="flex items-center justify-center py-24">
+        <div
+          className="h-8 w-8 border-2 rounded-full animate-spin"
+          style={{ borderColor: "var(--tg-accent)", borderTopColor: "transparent" }}
+        />
       </div>
     );
   }
@@ -155,100 +159,149 @@ export function PostDetailView({ postId, onBack, onDeleted, onUpvote }: PostDeta
   if (!post) return null;
 
   return (
-    <div className="h-full flex flex-col">
+    <div className="h-full flex flex-col" style={{ background: "var(--tg-bg)" }}>
       {/* Header */}
-      <div className="shrink-0 flex items-center gap-2 px-3 py-2 border-b border-[#1e2f3a]">
-        <button onClick={onBack} className="p-1.5 rounded-full hover:bg-[#1e2f3a] transition-colors">
-          <ArrowLeft className="w-4 h-4 text-[#00a884]" />
-        </button>
-        <h3 className="text-sm font-semibold text-[#e9edef]">Post</h3>
-        <div className="ml-auto flex gap-1">
+      <div
+        className="glass shrink-0 flex items-center gap-2 px-3 py-3"
+        style={{ borderBottom: "1px solid var(--tg-border)" }}
+      >
+        <motion.button
+          whileTap={{ scale: 0.9 }}
+          onClick={onBack}
+          className="h-9 w-9 rounded-full flex items-center justify-center"
+          style={{ background: "var(--tg-surface)" }}
+        >
+          <ArrowLeft className="w-4 h-4" style={{ color: "var(--tg-accent)" }} />
+        </motion.button>
+        <h3 className="text-sm font-semibold flex-1" style={{ color: "var(--tg-text)" }}>Post</h3>
+        <div className="flex gap-1">
           {!post.is_own && (
-            <button
+            <motion.button
+              whileTap={{ scale: 0.9 }}
               onClick={() => setShowReport(true)}
-              className="p-1.5 rounded-full hover:bg-[#1e2f3a] transition-colors"
+              className="h-9 w-9 rounded-full flex items-center justify-center"
+              style={{ background: "var(--tg-surface)" }}
             >
-              <Flag className="w-4 h-4 text-[#8696a0]" />
-            </button>
+              <Flag className="w-4 h-4" style={{ color: "var(--tg-text-secondary)" }} />
+            </motion.button>
           )}
           {post.is_own && (
-            <button
+            <motion.button
+              whileTap={{ scale: 0.9 }}
               onClick={handleDeletePost}
-              className="p-1.5 rounded-full hover:bg-[#1e2f3a] transition-colors"
+              className="h-9 w-9 rounded-full flex items-center justify-center"
+              style={{ background: "var(--tg-surface)" }}
             >
-              <Trash2 className="w-4 h-4 text-[#8696a0]" />
-            </button>
+              <Trash2 className="w-4 h-4" style={{ color: "var(--tg-text-secondary)" }} />
+            </motion.button>
           )}
         </div>
       </div>
 
-      {/* Post content */}
-      <div className="flex-1 min-h-0 overflow-y-auto">
-        <div className="px-3 py-4">
-          <div className="flex items-center gap-2 mb-2">
-            <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full ${
-              post.category === "NSFW" ? "bg-[#ff6b6b]/20 text-[#ff6b6b]" : "bg-[#00a884]/20 text-[#00a884]"
-            }`}>
-              {post.category}
-            </span>
-            {post.region_tag && (
-              <span className="text-[10px] text-[#8696a0]">📍 {post.region_tag}</span>
-            )}
-            <span className="text-[10px] text-[#8696a0] flex items-center gap-0.5 ml-auto">
-              <Clock className="w-2.5 h-2.5" />
-              {timeAgo(post.created_at)}
-            </span>
+      {/* Post content + comments */}
+      <div ref={scrollRef} className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
+        {/* Post content */}
+        <div className="p-4">
+          <div className="surface-card p-4">
+            <div className="flex items-center gap-1.5 mb-2 flex-wrap">
+              <span
+                className="text-[10px] font-bold px-2 py-0.5 rounded-full"
+                style={{
+                  background: post.category === "NSFW" ? "var(--tg-danger-soft)" : "var(--tg-accent-soft)",
+                  color: post.category === "NSFW" ? "var(--tg-danger)" : "var(--tg-accent)",
+                }}
+              >
+                {post.category}
+              </span>
+              {post.region_tag && (
+                <span className="text-[10px] font-medium" style={{ color: "var(--tg-text-tertiary)" }}>
+                  📍 {post.region_tag}
+                </span>
+              )}
+              <span
+                className="text-[10px] font-medium flex items-center gap-0.5 ml-auto"
+                style={{ color: "var(--tg-text-tertiary)" }}
+              >
+                <Clock className="w-2.5 h-2.5" />
+                {timeAgo(post.created_at)}
+              </span>
+            </div>
+
+            <p
+              className="text-sm leading-relaxed whitespace-pre-wrap break-words mb-3"
+              style={{ color: "var(--tg-text)" }}
+            >
+              {post.content}
+            </p>
+
+            {/* Upvote button */}
+            <motion.button
+              whileTap={{ scale: 0.95 }}
+              onClick={() => onUpvote(postId)}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-colors"
+              style={{
+                background: post.has_upvoted ? "var(--tg-accent-soft)" : "var(--tg-bg-secondary)",
+                color: post.has_upvoted ? "var(--tg-accent)" : "var(--tg-text-secondary)",
+                border: `1px solid ${post.has_upvoted ? "rgba(0,212,170,0.2)" : "var(--tg-border)"}`,
+              }}
+            >
+              <ArrowBigUp className="w-4 h-4" fill={post.has_upvoted ? "currentColor" : "none"} />
+              {post.upvotes_count} upvotes
+            </motion.button>
           </div>
-
-          <p className="text-sm text-[#e9edef] leading-relaxed whitespace-pre-wrap break-words mb-3">
-            {post.content}
-          </p>
-
-          {/* Upvote */}
-          <button
-            onClick={() => onUpvote(postId)}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${
-              post.has_upvoted
-                ? "bg-[#00a884]/20 text-[#00a884]"
-                : "bg-[#1e2f3a] text-[#8696a0] hover:bg-[#00a884]/10"
-            }`}
-          >
-            <ArrowBigUp className="w-4 h-4" fill={post.has_upvoted ? "currentColor" : "none"} />
-            {post.upvotes_count} upvotes
-          </button>
         </div>
 
-        {/* Comments */}
-        <div className="border-t border-[#1e2f3a]">
-          <div className="px-3 py-2">
-            <h4 className="text-xs font-semibold text-[#8696a0]">
+        {/* Comments section */}
+        <div style={{ borderTop: "1px solid var(--tg-border)" }}>
+          <div className="px-4 py-2.5">
+            <h4 className="text-xs font-bold" style={{ color: "var(--tg-text-secondary)" }}>
               Comments ({post.comments_count})
             </h4>
           </div>
 
           {post.comments.length === 0 ? (
-            <p className="px-3 pb-4 text-xs text-[#8696a0]/60">No comments yet</p>
+            <p className="px-4 pb-4 text-xs" style={{ color: "var(--tg-text-tertiary)" }}>
+              No comments yet — be the first!
+            </p>
           ) : (
-            <div className="divide-y divide-[#1e2f3a]/50">
-              {post.comments.map((comment) => (
-                <div key={comment.id} className="px-3 py-2.5">
+            <div className="px-4 space-y-2 pb-4">
+              {post.comments.map((comment, idx) => (
+                <motion.div
+                  key={comment.id}
+                  initial={{ opacity: 0, y: 5 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: idx * 0.03 }}
+                  className="surface-card p-3"
+                >
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex-1 min-w-0">
-                      <p className="text-xs text-[#e9edef] leading-relaxed whitespace-pre-wrap break-words">
+                      <p
+                        className="text-xs leading-relaxed whitespace-pre-wrap break-words"
+                        style={{ color: "var(--tg-text)" }}
+                      >
                         {comment.content}
                       </p>
-                      <span className="text-[10px] text-[#8696a0] mt-0.5 block">{timeAgo(comment.created_at)}</span>
+                      <span
+                        className="text-[10px] mt-1 block font-medium"
+                        style={{ color: "var(--tg-text-tertiary)" }}
+                      >
+                        {timeAgo(comment.created_at)}
+                      </span>
                     </div>
                     {comment.is_own && (
-                      <button
+                      <motion.button
+                        whileTap={{ scale: 0.9 }}
                         onClick={() => handleDeleteComment(comment.id)}
-                        className="shrink-0 p-1 text-[#8696a0] hover:text-[#ff6b6b] transition-colors"
+                        className="shrink-0 p-1 rounded-lg transition-colors"
+                        style={{ color: "var(--tg-text-tertiary)" }}
+                        onMouseEnter={(e) => (e.currentTarget.style.color = "var(--tg-danger)")}
+                        onMouseLeave={(e) => (e.currentTarget.style.color = "var(--tg-text-tertiary)")}
                       >
                         <Trash2 className="w-3 h-3" />
-                      </button>
+                      </motion.button>
                     )}
                   </div>
-                </div>
+                </motion.div>
               ))}
             </div>
           )}
@@ -256,52 +309,84 @@ export function PostDetailView({ postId, onBack, onDeleted, onUpvote }: PostDeta
       </div>
 
       {/* Comment input */}
-      <div className="shrink-0 border-t border-[#1e2f3a] p-2 flex gap-2" style={{ background: "var(--tg-bg)" }}>
+      <div
+        className="shrink-0 p-3 flex gap-2 safe-bottom"
+        style={{ borderTop: "1px solid var(--tg-border)", background: "var(--tg-bg-secondary)" }}
+      >
         <input
           value={commentText}
           onChange={(e) => setCommentText(e.target.value)}
           placeholder="Add a comment..."
-          className="flex-1 bg-[#1e2f3a] text-[#e9edef] text-sm rounded-full px-3 py-2 outline-none placeholder:text-[#8696a0]/50"
+          className="input-base flex-1"
+          style={{ borderRadius: "var(--radius-full)" }}
           onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && handleComment()}
         />
-        <button
+        <motion.button
+          whileTap={{ scale: 0.9 }}
           onClick={handleComment}
           disabled={!commentText.trim() || submitting}
-          className="p-2 rounded-full bg-[#00a884] text-[#0a1014] disabled:opacity-30 active:scale-95 transition-transform"
+          className="h-11 w-11 rounded-full flex items-center justify-center shrink-0"
+          style={{
+            background: "var(--tg-accent)",
+            color: "var(--tg-bg)",
+            opacity: (!commentText.trim() || submitting) ? 0.4 : 1,
+          }}
         >
           <Send className="w-4 h-4" />
-        </button>
+        </motion.button>
       </div>
 
       {/* Report modal */}
-      {showReport && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60" onClick={() => setShowReport(false)}>
+      <AnimatePresence>
+        {showReport && (
           <motion.div
-            initial={{ scale: 0.9, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            className="bg-[#1a2731] rounded-xl p-4 mx-4 w-full max-w-xs border border-[#1e2f3a]"
-            onClick={(e) => e.stopPropagation()}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center"
+            style={{ background: "rgba(0,0,0,0.6)" }}
+            onClick={() => setShowReport(false)}
           >
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-sm font-bold text-[#e9edef]">Report Post</h3>
-              <button onClick={() => setShowReport(false)} className="text-[#8696a0]">
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="space-y-1">
-              {REPORT_REASONS.map((reason) => (
-                <button
-                  key={reason}
-                  onClick={() => handleReport(reason)}
-                  className="w-full text-left px-3 py-2 text-sm text-[#e9edef] rounded-lg hover:bg-[#1e2f3a] transition-colors"
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              className="glass rounded-2xl p-4 mx-4 w-full max-w-xs"
+            >
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="text-sm font-bold" style={{ color: "var(--tg-text)" }}>Report Post</h3>
+                <motion.button
+                  whileTap={{ scale: 0.9 }}
+                  onClick={() => setShowReport(false)}
+                  className="h-7 w-7 rounded-full flex items-center justify-center"
+                  style={{ background: "var(--tg-surface)" }}
                 >
-                  {reason}
-                </button>
-              ))}
-            </div>
+                  <X className="w-3.5 h-3.5" style={{ color: "var(--tg-text-secondary)" }} />
+                </motion.button>
+              </div>
+              <div className="space-y-1">
+                {REPORT_REASONS.map((reason) => (
+                  <motion.button
+                    key={reason}
+                    whileTap={{ scale: 0.97 }}
+                    onClick={() => handleReport(reason)}
+                    className="w-full text-left px-3 py-2.5 text-sm rounded-xl transition-colors font-medium"
+                    style={{ color: "var(--tg-text)" }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.background = "var(--tg-surface-hover)";
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.background = "transparent";
+                    }}
+                  >
+                    {reason}
+                  </motion.button>
+                ))}
+              </div>
+            </motion.div>
           </motion.div>
-        </div>
-      )}
+        )}
+      </AnimatePresence>
     </div>
   );
 }

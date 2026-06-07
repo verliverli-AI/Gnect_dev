@@ -1,12 +1,24 @@
 // @ts-nocheck
 // ============================================
 // GNECT Admin Broadcasts — Broadcast management
+// "Dark Bluish Telegram-Style with Ninja Glassmorphism"
 // ============================================
 
 import { useState, useEffect } from "react";
-import { Megaphone, Plus, Trash2, X } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Megaphone, Plus, Trash2, X, Send, MapPin, Eye, Zap, Info } from "lucide-react";
 import { authFetch } from "~/lib/store";
 import { toast } from "sonner";
+
+const containerVariants = {
+  hidden: { opacity: 0 },
+  show: { opacity: 1, transition: { staggerChildren: 0.04 } },
+};
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 8 },
+  show: { opacity: 1, y: 0, transition: { type: "spring", damping: 22, stiffness: 300 } },
+};
 
 export function AdminBroadcasts() {
   const [broadcasts, setBroadcasts] = useState<any[]>([]);
@@ -59,69 +71,150 @@ export function AdminBroadcasts() {
   };
 
   return (
-    <div className="p-3 space-y-3">
-      <button
+    <div className="p-4 space-y-4">
+      {/* Create Button */}
+      <motion.button
         onClick={() => setShowCreate(true)}
-        className="w-full py-2.5 rounded-lg bg-[#00a884] text-[#0a1014] text-sm font-semibold flex items-center justify-center gap-2 active:scale-[0.98] transition-transform"
+        whileTap={{ scale: 0.97 }}
+        className="btn-primary w-full"
       >
         <Plus className="w-4 h-4" /> New Broadcast
-      </button>
+      </motion.button>
 
       {loading ? (
         <div className="flex justify-center py-10">
-          <div className="animate-spin h-5 w-5 border-2 border-[#00a884] border-t-transparent rounded-full" />
+          <div className="animate-spin h-5 w-5 border-2 border-t-transparent rounded-full" style={{ borderColor: "var(--tg-accent)", borderTopColor: "transparent" }} />
         </div>
       ) : broadcasts.length === 0 ? (
-        <p className="text-center py-10 text-sm text-[#8696a0]">No broadcasts</p>
-      ) : (
-        <div className="space-y-2">
-          {broadcasts.map((b) => (
-            <div key={b.id} className="bg-[#1e2f3a] rounded-lg p-3 space-y-1">
-              <div className="flex items-start justify-between">
-                <div className="flex items-center gap-1.5">
-                  <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full ${
-                    b.level === "urgent" ? "bg-[#ff6b6b]/20 text-[#ff6b6b]" : "bg-[#4fc3f7]/20 text-[#4fc3f7]"
-                  }`}>{b.level}</span>
-                  <span className="text-sm font-semibold text-[#e9edef]">{b.title}</span>
-                </div>
-                <button onClick={() => handleDelete(b.id)} className="text-[#8696a0] hover:text-[#ff6b6b] transition-colors">
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
-              </div>
-              <p className="text-xs text-[#8696a0] line-clamp-2">{b.message}</p>
-              <div className="flex items-center gap-2 text-[10px] text-[#8696a0]">
-                {b.target_region && <span>📍 {b.target_region}</span>}
-                <span>👁 {b.ack_count}/{b.total_users} acked</span>
-              </div>
-            </div>
-          ))}
+        <div className="text-center py-16">
+          <Megaphone className="w-10 h-10 mx-auto mb-3" style={{ color: "var(--tg-text-tertiary)" }} />
+          <p className="text-sm font-medium" style={{ color: "var(--tg-text-secondary)" }}>No broadcasts</p>
+          <p className="text-xs mt-1" style={{ color: "var(--tg-text-tertiary)" }}>Create one to reach all users</p>
         </div>
+      ) : (
+        <AnimatePresence>
+          <motion.div variants={containerVariants} initial="hidden" animate="show" className="space-y-3">
+            {broadcasts.map((b) => (
+              <motion.div
+                key={b.id}
+                variants={itemVariants}
+                className="surface-card p-4 space-y-2"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span
+                      className="chip"
+                      style={{
+                        background: b.level === "urgent" ? "var(--tg-danger-soft)" : "rgba(79, 195, 247, 0.12)",
+                        color: b.level === "urgent" ? "var(--tg-danger)" : "#4fc3f7",
+                        border: "none",
+                      }}
+                    >
+                      {b.level === "urgent" ? <Zap className="w-3 h-3" /> : <Info className="w-3 h-3" />}
+                      {b.level}
+                    </span>
+                    <span className="text-sm font-bold" style={{ color: "var(--tg-text)" }}>{b.title}</span>
+                  </div>
+                  <motion.button
+                    whileTap={{ scale: 0.9 }}
+                    onClick={() => handleDelete(b.id)}
+                    className="p-1.5 rounded-lg transition-colors"
+                    style={{ color: "var(--tg-text-tertiary)" }}
+                    onMouseEnter={(e) => e.currentTarget.style.color = "var(--tg-danger)"}
+                    onMouseLeave={(e) => e.currentTarget.style.color = "var(--tg-text-tertiary)"}
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </motion.button>
+                </div>
+                <p className="text-xs leading-relaxed" style={{ color: "var(--tg-text-secondary)" }}>{b.message}</p>
+                <div className="flex items-center gap-3 text-[11px]" style={{ color: "var(--tg-text-tertiary)" }}>
+                  {b.target_region && (
+                    <span className="flex items-center gap-1">
+                      <MapPin className="w-3 h-3" /> {b.target_region}
+                    </span>
+                  )}
+                  <span className="flex items-center gap-1">
+                    <Eye className="w-3 h-3" /> {b.ack_count}/{b.total_users} acked
+                  </span>
+                </div>
+              </motion.div>
+            ))}
+          </motion.div>
+        </AnimatePresence>
       )}
 
       {/* Create broadcast modal */}
-      {showCreate && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60" onClick={() => setShowCreate(false)}>
-          <div className="bg-[#1a2731] rounded-xl p-4 mx-4 w-full max-w-sm border border-[#1e2f3a] space-y-3" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-[#e9edef]">New Broadcast</h3>
-              <button onClick={() => setShowCreate(false)} className="text-[#8696a0]"><X className="w-4 h-4" /></button>
-            </div>
-            <form onSubmit={handleCreate} className="space-y-2">
-              <input name="title" placeholder="Title" required className="w-full bg-[#0d161b] text-[#e9edef] text-sm rounded-lg px-3 py-2 outline-none" />
-              <textarea name="message" placeholder="Message" rows={3} required className="w-full bg-[#0d161b] text-[#e9edef] text-sm rounded-lg px-3 py-2 outline-none resize-none" />
-              <select name="level" className="w-full bg-[#0d161b] text-[#e9edef] text-sm rounded-lg px-3 py-2 outline-none">
-                <option value="info">Info</option>
-                <option value="urgent">Urgent</option>
-              </select>
-              <input name="target_region" placeholder="Target region (optional)" className="w-full bg-[#0d161b] text-[#e9edef] text-sm rounded-lg px-3 py-2 outline-none" />
-              <input name="target_country" placeholder="Target country (optional)" className="w-full bg-[#0d161b] text-[#e9edef] text-sm rounded-lg px-3 py-2 outline-none" />
-              <input name="action_label" placeholder="Action button label (optional)" className="w-full bg-[#0d161b] text-[#e9edef] text-sm rounded-lg px-3 py-2 outline-none" />
-              <input name="action_url" placeholder="Action button URL (optional)" className="w-full bg-[#0d161b] text-[#e9edef] text-sm rounded-lg px-3 py-2 outline-none" />
-              <button type="submit" className="w-full py-2 rounded-lg bg-[#00a884] text-[#0a1014] text-sm font-semibold">Send Broadcast</button>
-            </form>
-          </div>
-        </div>
-      )}
+      <AnimatePresence>
+        {showCreate && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4"
+            style={{ background: "rgba(0, 0, 0, 0.7)" }}
+            onClick={() => setShowCreate(false)}
+          >
+            <motion.div
+              initial={{ scale: 0.95, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.95, opacity: 0 }}
+              transition={{ type: "spring", damping: 25, stiffness: 300 }}
+              className="glass w-full max-w-sm space-y-4"
+              style={{ borderRadius: "var(--radius-2xl)", padding: "1.5rem", border: "1px solid var(--tg-border)" }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: "var(--tg-accent-soft)" }}>
+                    <Megaphone className="w-4 h-4" style={{ color: "var(--tg-accent)" }} />
+                  </div>
+                  <h3 className="text-sm font-bold" style={{ color: "var(--tg-text)" }}>New Broadcast</h3>
+                </div>
+                <motion.button
+                  whileTap={{ scale: 0.9 }}
+                  onClick={() => setShowCreate(false)}
+                  className="p-1.5 rounded-lg"
+                  style={{ color: "var(--tg-text-tertiary)" }}
+                >
+                  <X className="w-4 h-4" />
+                </motion.button>
+              </div>
+
+              <form onSubmit={handleCreate} className="space-y-3">
+                <input name="title" placeholder="Title" required className="input-base" />
+                <textarea
+                  name="message"
+                  placeholder="Message"
+                  rows={3}
+                  required
+                  className="input-base"
+                  style={{ height: "auto", padding: "0.75rem 1rem", resize: "none" }}
+                />
+                <select
+                  name="level"
+                  className="input-base"
+                  style={{ appearance: "auto" }}
+                >
+                  <option value="info">Info</option>
+                  <option value="urgent">Urgent</option>
+                </select>
+                <input name="target_region" placeholder="Target region (optional)" className="input-base" />
+                <input name="target_country" placeholder="Target country (optional)" className="input-base" />
+                <input name="action_label" placeholder="Action button label (optional)" className="input-base" />
+                <input name="action_url" placeholder="Action button URL (optional)" className="input-base" />
+                <motion.button
+                  type="submit"
+                  whileTap={{ scale: 0.97 }}
+                  className="btn-primary w-full"
+                >
+                  <Send className="w-4 h-4" />
+                  Send Broadcast
+                </motion.button>
+              </form>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

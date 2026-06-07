@@ -1,11 +1,12 @@
 // @ts-nocheck
 // ============================================
 // GNECT Admin Users — User management table
-// Telegram dark theme
+// "Dark Bluish Telegram-Style with Ninja Glassmorphism"
 // ============================================
 
 import { useState, useEffect } from "react";
-import { Shield, ShieldOff, Crown, Search, Ban, MessageSquare } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Shield, ShieldOff, Crown, Search, Ban, MessageSquare, UserCheck, UserX, Star, Sparkles } from "lucide-react";
 import { authFetch } from "~/lib/store";
 import { toast } from "sonner";
 
@@ -14,6 +15,16 @@ interface AdminUser {
   role: string; availability: string; isBanned: boolean; isBannedPosting: boolean;
   isPremium: boolean; isEarlyAdopter: boolean; isOnline: boolean; lastSeen: string; createdAt: string;
 }
+
+const containerVariants = {
+  hidden: { opacity: 0 },
+  show: { opacity: 1, transition: { staggerChildren: 0.03 } },
+};
+
+const itemVariants = {
+  hidden: { opacity: 0, x: -8 },
+  show: { opacity: 1, x: 0, transition: { type: "spring", damping: 22, stiffness: 300 } },
+};
 
 export function AdminUsers() {
   const [users, setUsers] = useState<AdminUser[]>([]);
@@ -74,108 +85,153 @@ export function AdminUsers() {
   };
 
   return (
-    <div className="p-3 space-y-3">
-      {/* Search */}
+    <div className="p-4 space-y-4">
+      {/* Search Bar */}
       <div className="flex gap-2">
-        <input
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search nickname..."
-          className="flex-1 bg-[#1e2f3a] text-[#e9edef] text-sm rounded-lg px-3 py-2 outline-none placeholder:text-[#8696a0]/50"
-          onKeyDown={(e) => e.key === "Enter" && fetchUsers(1, search)}
-        />
-        <button
+        <div className="flex-1 relative">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: "var(--tg-text-tertiary)" }} />
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search nickname..."
+            className="input-base"
+            style={{ paddingLeft: "2.5rem" }}
+            onKeyDown={(e) => e.key === "Enter" && fetchUsers(1, search)}
+          />
+        </div>
+        <motion.button
           onClick={() => fetchUsers(1, search)}
-          className="px-3 py-2 rounded-lg bg-[#00a884] text-[#0a1014] text-sm font-semibold active:scale-95 transition-transform"
+          whileTap={{ scale: 0.95 }}
+          className="btn-primary"
         >
           <Search className="w-4 h-4" />
-        </button>
+        </motion.button>
       </div>
 
       {loading ? (
         <div className="flex justify-center py-10">
-          <div className="animate-spin h-5 w-5 border-2 border-[#00a884] border-t-transparent rounded-full" />
+          <div className="animate-spin h-5 w-5 border-2 border-t-transparent rounded-full" style={{ borderColor: "var(--tg-accent)", borderTopColor: "transparent" }} />
         </div>
       ) : (
-        <div className="space-y-2">
-          {users.map((u) => (
-            <div key={u.id} className="bg-[#1e2f3a] rounded-lg p-3 space-y-2">
-              <div className="flex items-center gap-2">
-                <div className="flex-1 min-w-0">
+        <AnimatePresence>
+          <motion.div variants={containerVariants} initial="hidden" animate="show" className="space-y-3">
+            {users.map((u) => (
+              <motion.div
+                key={u.id}
+                variants={itemVariants}
+                className="surface-card-interactive p-4 space-y-3"
+              >
+                {/* User Info Row */}
+                <div className="flex items-center gap-3">
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 mb-0.5">
+                      <span className="text-sm font-bold" style={{ color: "var(--tg-text)" }}>{u.nickname}</span>
+                      {u.isOnline && <div className="online-dot" />}
+                      {u.isBanned && (
+                        <span className="chip" style={{ background: "var(--tg-danger-soft)", color: "var(--tg-danger)", border: "none" }}>
+                          BANNED
+                        </span>
+                      )}
+                      {u.isBannedPosting && (
+                        <span className="chip" style={{ background: "var(--tg-warning-soft)", color: "var(--tg-warning)", border: "none" }}>
+                          NO POST
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-[11px] font-medium" style={{ color: "var(--tg-text-secondary)" }}>
+                      {u.age}y · {u.role} · {u.country}/{u.region} · {u.availability}
+                    </div>
+                  </div>
                   <div className="flex items-center gap-1.5">
-                    <span className="text-sm font-semibold text-[#e9edef]">{u.nickname}</span>
-                    {u.isOnline && <span className="w-2 h-2 rounded-full bg-[#00a884]" />}
-                    {u.isBanned && <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-[#ff6b6b]/20 text-[#ff6b6b] font-semibold">BANNED</span>}
-                    {u.isBannedPosting && <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-[#ff9800]/20 text-[#ff9800] font-semibold">NO POST</span>}
-                  </div>
-                  <div className="text-[10px] text-[#8696a0] mt-0.5">
-                    {u.age}y · {u.role} · {u.country}/{u.region} · {u.availability}
+                    {u.isPremium && (
+                      <div className="w-6 h-6 rounded-md flex items-center justify-center" style={{ background: "rgba(255, 213, 79, 0.15)" }}>
+                        <Crown className="w-3.5 h-3.5" style={{ color: "#ffd54f" }} />
+                      </div>
+                    )}
+                    {u.isEarlyAdopter && (
+                      <div className="w-6 h-6 rounded-md flex items-center justify-center" style={{ background: "rgba(186, 104, 200, 0.15)" }}>
+                        <Sparkles className="w-3.5 h-3.5" style={{ color: "#ba68c8" }} />
+                      </div>
+                    )}
                   </div>
                 </div>
-                <div className="flex items-center gap-0.5">
-                  {u.isPremium && <Crown className="w-3.5 h-3.5 text-[#ffd54f]" />}
-                  {u.isEarlyAdopter && <span className="text-[8px] px-1 py-0.5 rounded bg-[#ba68c8]/20 text-[#ba68c8]">EA</span>}
+
+                {/* Actions */}
+                <div className="flex flex-wrap gap-2">
+                  <motion.button
+                    whileTap={{ scale: 0.93 }}
+                    onClick={() => handleBan(u.id, u.isBanned ? "unban" : "ban", "full")}
+                    className="chip"
+                    style={{
+                      background: u.isBanned ? "var(--tg-accent-soft)" : "var(--tg-danger-soft)",
+                      color: u.isBanned ? "var(--tg-accent)" : "var(--tg-danger)",
+                      border: "none",
+                    }}
+                  >
+                    {u.isBanned ? <UserCheck className="w-3 h-3" /> : <Ban className="w-3 h-3" />}
+                    {u.isBanned ? "Unban" : "Ban"}
+                  </motion.button>
+                  <motion.button
+                    whileTap={{ scale: 0.93 }}
+                    onClick={() => handleBan(u.id, u.isBannedPosting ? "unban" : "ban", "posting")}
+                    className="chip"
+                    style={{
+                      background: u.isBannedPosting ? "var(--tg-accent-soft)" : "var(--tg-warning-soft)",
+                      color: u.isBannedPosting ? "var(--tg-accent)" : "var(--tg-warning)",
+                      border: "none",
+                    }}
+                  >
+                    {u.isBannedPosting ? "Allow Post" : "No Post"}
+                  </motion.button>
+                  <motion.button
+                    whileTap={{ scale: 0.93 }}
+                    onClick={() => handlePremium(u.id, "toggle_premium")}
+                    className="chip"
+                    style={{ background: "rgba(255, 213, 79, 0.12)", color: "#ffd54f", border: "none" }}
+                  >
+                    <Crown className="w-3 h-3" />
+                    {u.isPremium ? "Remove Premium" : "Add Premium"}
+                  </motion.button>
+                  <motion.button
+                    whileTap={{ scale: 0.93 }}
+                    onClick={() => handlePremium(u.id, "toggle_early_adopter")}
+                    className="chip"
+                    style={{ background: "rgba(186, 104, 200, 0.12)", color: "#ba68c8", border: "none" }}
+                  >
+                    <Sparkles className="w-3 h-3" />
+                    {u.isEarlyAdopter ? "Remove EA" : "Add EA"}
+                  </motion.button>
                 </div>
-              </div>
+              </motion.div>
+            ))}
+          </motion.div>
+        </AnimatePresence>
+      )}
 
-              {/* Actions */}
-              <div className="flex flex-wrap gap-1.5">
-                <button
-                  onClick={() => handleBan(u.id, u.isBanned ? "unban" : "ban", "full")}
-                  className={`px-2 py-1 rounded text-[10px] font-semibold ${
-                    u.isBanned
-                      ? "bg-[#00a884]/20 text-[#00a884]"
-                      : "bg-[#ff6b6b]/20 text-[#ff6b6b]"
-                  }`}
-                >
-                  {u.isBanned ? "Unban" : "Ban"}
-                </button>
-                <button
-                  onClick={() => handleBan(u.id, u.isBannedPosting ? "unban" : "ban", "posting")}
-                  className={`px-2 py-1 rounded text-[10px] font-semibold ${
-                    u.isBannedPosting
-                      ? "bg-[#00a884]/20 text-[#00a884]"
-                      : "bg-[#ff9800]/20 text-[#ff9800]"
-                  }`}
-                >
-                  {u.isBannedPosting ? "Allow Post" : "No Post"}
-                </button>
-                <button
-                  onClick={() => handlePremium(u.id, "toggle_premium")}
-                  className="px-2 py-1 rounded text-[10px] font-semibold bg-[#ffd54f]/20 text-[#ffd54f]"
-                >
-                  {u.isPremium ? "Remove Premium" : "Add Premium"}
-                </button>
-                <button
-                  onClick={() => handlePremium(u.id, "toggle_early_adopter")}
-                  className="px-2 py-1 rounded text-[10px] font-semibold bg-[#ba68c8]/20 text-[#ba68c8]"
-                >
-                  {u.isEarlyAdopter ? "Remove EA" : "Add EA"}
-                </button>
-              </div>
-            </div>
-          ))}
-
-          {/* Pagination */}
-          {totalPages > 1 && (
-            <div className="flex items-center justify-center gap-2 pt-2">
-              <button
-                onClick={() => fetchUsers(page - 1, search)}
-                disabled={page <= 1}
-                className="px-3 py-1 rounded text-xs bg-[#1e2f3a] text-[#8696a0] disabled:opacity-30"
-              >
-                Prev
-              </button>
-              <span className="text-xs text-[#8696a0]">{page}/{totalPages}</span>
-              <button
-                onClick={() => fetchUsers(page + 1, search)}
-                disabled={page >= totalPages}
-                className="px-3 py-1 rounded text-xs bg-[#1e2f3a] text-[#8696a0] disabled:opacity-30"
-              >
-                Next
-              </button>
-            </div>
-          )}
+      {/* Pagination */}
+      {totalPages > 1 && (
+        <div className="flex items-center justify-center gap-3 pt-2 pb-4">
+          <motion.button
+            whileTap={{ scale: 0.93 }}
+            onClick={() => fetchUsers(page - 1, search)}
+            disabled={page <= 1}
+            className="btn-ghost"
+            style={{ opacity: page <= 1 ? 0.3 : 1 }}
+          >
+            Prev
+          </motion.button>
+          <span className="text-xs font-semibold" style={{ color: "var(--tg-text-secondary)" }}>
+            {page} / {totalPages}
+          </span>
+          <motion.button
+            whileTap={{ scale: 0.93 }}
+            onClick={() => fetchUsers(page + 1, search)}
+            disabled={page >= totalPages}
+            className="btn-ghost"
+            style={{ opacity: page >= totalPages ? 0.3 : 1 }}
+          >
+            Next
+          </motion.button>
         </div>
       )}
     </div>

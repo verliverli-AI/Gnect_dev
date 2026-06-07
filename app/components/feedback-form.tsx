@@ -1,11 +1,12 @@
 // @ts-nocheck
 // ============================================
 // GNECT Feedback Form — Submit feedback/feature request
-// Telegram dark theme
+// "Dark Bluish Telegram-Style with Ninja Glassmorphism"
 // ============================================
 
 import { useState } from "react";
-import { Lightbulb, MessageSquare, Send } from "lucide-react";
+import { motion } from "framer-motion";
+import { Lightbulb, MessageSquare, Send, Zap } from "lucide-react";
 import { authFetch } from "~/lib/store";
 import { toast } from "sonner";
 
@@ -39,52 +40,84 @@ export function FeedbackForm() {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-3">
-      {/* Type toggle */}
-      <div className="flex gap-2">
-        <button
-          type="button"
-          onClick={() => setType("feedback")}
-          className={`flex-1 py-2 rounded-lg text-sm font-semibold flex items-center justify-center gap-1.5 transition-colors ${
-            type === "feedback" ? "bg-[#00a884]/20 text-[#00a884] border border-[#00a884]/30" : "bg-[#1e2f3a] text-[#8696a0]"
-          }`}
-        >
-          <MessageSquare className="w-4 h-4" /> Feedback
-        </button>
-        <button
-          type="button"
-          onClick={() => setType("feature_request")}
-          className={`flex-1 py-2 rounded-lg text-sm font-semibold flex items-center justify-center gap-1.5 transition-colors ${
-            type === "feature_request" ? "bg-[#ffd54f]/20 text-[#ffd54f] border border-[#ffd54f]/30" : "bg-[#1e2f3a] text-[#8696a0]"
-          }`}
-        >
-          <Lightbulb className="w-4 h-4" /> Feature Request
-        </button>
+    <form onSubmit={handleSubmit} className="space-y-4">
+      {/* Type selection with chips */}
+      <div>
+        <p className="text-xs font-semibold mb-2" style={{ color: "var(--tg-text-secondary)" }}>
+          Category
+        </p>
+        <div className="flex gap-2">
+          <motion.button
+            whileTap={{ scale: 0.95 }}
+            type="button"
+            onClick={() => setType("feedback")}
+            className={`chip gap-1.5 ${
+              type === "feedback" ? "chip-active" : "chip-default"
+            }`}
+          >
+            <MessageSquare className="w-3.5 h-3.5" />
+            Feedback
+          </motion.button>
+          <motion.button
+            whileTap={{ scale: 0.95 }}
+            type="button"
+            onClick={() => setType("feature_request")}
+            className={`chip gap-1.5 ${
+              type === "feature_request"
+                ? "chip-active"
+                : "chip-default"
+            }`}
+          >
+            <Lightbulb className="w-3.5 h-3.5" />
+            Feature Request
+          </motion.button>
+        </div>
       </div>
 
-      {/* Content */}
-      <textarea
-        value={content}
-        onChange={(e) => setContent(e.target.value)}
-        placeholder={type === "feedback" ? "Share your thoughts..." : "Describe the feature you'd like..."}
-        rows={4}
-        maxLength={1000}
-        className="w-full bg-[#1e2f3a] text-[#e9edef] text-sm rounded-lg px-3 py-2.5 outline-none placeholder:text-[#8696a0]/50 resize-none focus:ring-1 focus:ring-[#00a884]/30"
-      />
-      <div className="flex items-center justify-between">
-        <span className="text-[10px] text-[#8696a0]">Rate limit: 3 per day</span>
-        <span className={`text-[10px] ${content.length > 900 ? "text-[#ff6b6b]" : "text-[#8696a0]"}`}>{content.length}/1000</span>
+      {/* Content textarea */}
+      <div>
+        <textarea
+          value={content}
+          onChange={(e) => setContent(e.target.value)}
+          placeholder={type === "feedback" ? "Share your thoughts..." : "Describe the feature you'd like..."}
+          rows={4}
+          maxLength={1000}
+          className="input-base resize-none"
+          style={{ height: "auto", paddingTop: "0.75rem", paddingBottom: "0.75rem" }}
+        />
+        <div className="flex items-center justify-between mt-1.5">
+          <span className="text-[10px] font-medium" style={{ color: "var(--tg-text-tertiary)" }}>
+            <Zap className="w-3 h-3 inline mr-0.5" style={{ color: "var(--tg-accent)" }} />
+            Rate limit: 3 per day
+          </span>
+          <span
+            className="text-[10px] font-medium"
+            style={{ color: content.length > 900 ? "var(--tg-danger)" : "var(--tg-text-tertiary)" }}
+          >
+            {content.length}/1000
+          </span>
+        </div>
       </div>
 
       {/* Submit */}
-      <button
+      <motion.button
+        whileTap={{ scale: 0.97 }}
         type="submit"
         disabled={!content.trim() || submitting}
-        className="w-full py-2.5 rounded-lg bg-[#00a884] text-[#0a1014] text-sm font-semibold disabled:opacity-30 active:scale-[0.98] transition-transform flex items-center justify-center gap-2"
+        className="btn-primary w-full"
       >
-        <Send className="w-4 h-4" />
-        {submitting ? "Submitting..." : "Submit"}
-      </button>
+        {submitting ? (
+          <div
+            className="h-4 w-4 border-2 rounded-full animate-spin"
+            style={{ borderColor: "var(--tg-bg)", borderTopColor: "transparent" }}
+          />
+        ) : (
+          <>
+            <Send className="w-4 h-4" />
+            Submit
+          </>
+        )}
+      </motion.button>
     </form>
   );
 }

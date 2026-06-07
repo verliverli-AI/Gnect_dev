@@ -1,11 +1,37 @@
 // @ts-nocheck
 // ============================================
 // GNECT Admin Action Log — Audit trail viewer
+// "Dark Bluish Telegram-Style with Ninja Glassmorphism"
 // ============================================
 
 import { useState, useEffect } from "react";
-import { ScrollText } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { ScrollText, Shield, Clock, Ban, CheckCircle, Trash2, Pin, MessageSquare, Sparkles, AlertTriangle } from "lucide-react";
 import { authFetch } from "~/lib/store";
+
+const actionConfig: Record<string, { fg: string; bg: string; icon: any }> = {
+  ban_user: { fg: "var(--tg-danger)", bg: "var(--tg-danger-soft)", icon: Ban },
+  unban_user: { fg: "var(--tg-accent)", bg: "var(--tg-accent-soft)", icon: CheckCircle },
+  ban_posting: { fg: "var(--tg-warning)", bg: "var(--tg-warning-soft)", icon: AlertTriangle },
+  unban_posting: { fg: "var(--tg-accent)", bg: "var(--tg-accent-soft)", icon: CheckCircle },
+  delete_post: { fg: "var(--tg-danger)", bg: "var(--tg-danger-soft)", icon: Trash2 },
+  pin_post: { fg: "#ffd54f", bg: "rgba(255, 213, 79, 0.12)", icon: Pin },
+  unpin_post: { fg: "var(--tg-text-secondary)", bg: "var(--tg-bg-secondary)", icon: Pin },
+  resolve_error: { fg: "var(--tg-accent)", bg: "var(--tg-accent-soft)", icon: CheckCircle },
+  support_reply: { fg: "#4fc3f7", bg: "rgba(79, 195, 247, 0.12)", icon: MessageSquare },
+  support_close_conversation: { fg: "var(--tg-text-secondary)", bg: "var(--tg-bg-secondary)", icon: Shield },
+  update_feedback: { fg: "#ba68c8", bg: "rgba(186, 104, 200, 0.12)", icon: Sparkles },
+};
+
+const containerVariants = {
+  hidden: { opacity: 0 },
+  show: { opacity: 1, transition: { staggerChildren: 0.03 } },
+};
+
+const itemVariants = {
+  hidden: { opacity: 0, x: -6 },
+  show: { opacity: 1, x: 0, transition: { type: "spring", damping: 22, stiffness: 300 } },
+};
 
 export function AdminActionLog() {
   const [logs, setLogs] = useState<any[]>([]);
@@ -28,49 +54,87 @@ export function AdminActionLog() {
 
   useEffect(() => { fetchLogs(); }, []);
 
-  const actionColors: Record<string, string> = {
-    ban_user: "text-[#ff6b6b]",
-    unban_user: "text-[#00a884]",
-    ban_posting: "text-[#ff9800]",
-    unban_posting: "text-[#00a884]",
-    delete_post: "text-[#ff6b6b]",
-    pin_post: "text-[#ffd54f]",
-    unpin_post: "text-[#8696a0]",
-    resolve_error: "text-[#00a884]",
-    support_reply: "text-[#4fc3f7]",
-    support_close_conversation: "text-[#8696a0]",
-    update_feedback: "text-[#ba68c8]",
-  };
-
   return (
-    <div className="p-3 space-y-3">
+    <div className="p-4 space-y-4">
       {loading ? (
-        <div className="flex justify-center py-10"><div className="animate-spin h-5 w-5 border-2 border-[#00a884] border-t-transparent rounded-full" /></div>
-      ) : logs.length === 0 ? (
-        <p className="text-center py-10 text-sm text-[#8696a0]">No actions logged</p>
-      ) : (
-        <div className="space-y-1.5">
-          {logs.map((l) => (
-            <div key={l.id} className="bg-[#1e2f3a] rounded-lg px-3 py-2">
-              <div className="flex items-center gap-2">
-                <span className={`text-xs font-semibold ${actionColors[l.action] || "text-[#e9edef]"}`}>
-                  {l.action}
-                </span>
-                <span className="text-[10px] text-[#8696a0] ml-auto">{new Date(l.created_at).toLocaleString()}</span>
-              </div>
-              <p className="text-[10px] text-[#8696a0] mt-0.5">
-                by {l.adminNickname} · {l.target_type}: {l.target_id}
-              </p>
-            </div>
-          ))}
+        <div className="flex justify-center py-10">
+          <div className="animate-spin h-5 w-5 border-2 border-t-transparent rounded-full" style={{ borderColor: "var(--tg-accent)", borderTopColor: "transparent" }} />
         </div>
+      ) : logs.length === 0 ? (
+        <div className="text-center py-16">
+          <ScrollText className="w-10 h-10 mx-auto mb-3" style={{ color: "var(--tg-text-tertiary)" }} />
+          <p className="text-sm font-medium" style={{ color: "var(--tg-text-secondary)" }}>No actions logged</p>
+        </div>
+      ) : (
+        <AnimatePresence>
+          <motion.div variants={containerVariants} initial="hidden" animate="show" className="space-y-2">
+            {logs.map((l) => {
+              const config = actionConfig[l.action] || { fg: "var(--tg-text)", bg: "var(--tg-bg-secondary)", icon: ScrollText };
+              const ActionIcon = config.icon;
+              return (
+                <motion.div
+                  key={l.id}
+                  variants={itemVariants}
+                  className="surface-card px-4 py-3 flex items-center gap-3"
+                >
+                  {/* Action icon */}
+                  <div
+                    className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
+                    style={{ background: config.bg }}
+                  >
+                    <ActionIcon className="w-4 h-4" style={{ color: config.fg }} />
+                  </div>
+
+                  {/* Content */}
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-bold" style={{ color: config.fg }}>
+                        {l.action}
+                      </span>
+                    </div>
+                    <p className="text-[11px] mt-0.5" style={{ color: "var(--tg-text-tertiary)" }}>
+                      by {l.adminNickname} · {l.target_type}: {l.target_id}
+                    </p>
+                  </div>
+
+                  {/* Timestamp */}
+                  <div className="shrink-0 flex items-center gap-1" style={{ color: "var(--tg-text-tertiary)" }}>
+                    <Clock className="w-3 h-3" />
+                    <span className="text-[10px] font-medium">
+                      {new Date(l.created_at).toLocaleString()}
+                    </span>
+                  </div>
+                </motion.div>
+              );
+            })}
+          </motion.div>
+        </AnimatePresence>
       )}
 
+      {/* Pagination */}
       {totalPages > 1 && (
-        <div className="flex items-center justify-center gap-2">
-          <button onClick={() => fetchLogs(page - 1)} disabled={page <= 1} className="px-3 py-1 rounded text-xs bg-[#1e2f3a] text-[#8696a0] disabled:opacity-30">Prev</button>
-          <span className="text-xs text-[#8696a0]">{page}/{totalPages}</span>
-          <button onClick={() => fetchLogs(page + 1)} disabled={page >= totalPages} className="px-3 py-1 rounded text-xs bg-[#1e2f3a] text-[#8696a0] disabled:opacity-30">Next</button>
+        <div className="flex items-center justify-center gap-3 pt-2 pb-4">
+          <motion.button
+            whileTap={{ scale: 0.93 }}
+            onClick={() => fetchLogs(page - 1)}
+            disabled={page <= 1}
+            className="btn-ghost"
+            style={{ opacity: page <= 1 ? 0.3 : 1 }}
+          >
+            Prev
+          </motion.button>
+          <span className="text-xs font-semibold" style={{ color: "var(--tg-text-secondary)" }}>
+            {page} / {totalPages}
+          </span>
+          <motion.button
+            whileTap={{ scale: 0.93 }}
+            onClick={() => fetchLogs(page + 1)}
+            disabled={page >= totalPages}
+            className="btn-ghost"
+            style={{ opacity: page >= totalPages ? 0.3 : 1 }}
+          >
+            Next
+          </motion.button>
         </div>
       )}
     </div>

@@ -2,11 +2,12 @@
 // ============================================
 // GNECT Discover Screen — Nearby & All Users
 // Grid of user cards with filters
+// Premium "Dark Bluish Telegram-Style"
 // ============================================
 
 import { useState, useEffect, useCallback, useRef, memo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Compass, MapPin, Users, Search, Loader2, SlidersHorizontal, RotateCcw, ChevronDown } from "lucide-react";
+import { Compass, MapPin, Users, Search, Loader2, SlidersHorizontal, RotateCcw, ChevronDown, MessageCircle } from "lucide-react";
 import { useAuthStore, authFetch, type User } from "~/lib/store";
 import { ROLES, BODY_TYPES, AVAILABILITY_STATUSES, INTO_TAGS, MEDIA_LIMITS } from "~/lib/constants";
 import { GeometricAvatar } from "~/components/geometric-avatar";
@@ -58,35 +59,34 @@ const UserCard = memo(function UserCard({
   const photoUrl = user.photos?.[0]?.catbox_url ? getMediaUrl(user.photos[0].catbox_url) : null;
 
   return (
-    <div className="rounded-2xl border border-[var(--tg-border)] bg-[var(--tg-surface)] p-3 transition-all active:scale-[0.98]">
+    <div className="surface-card-interactive p-4">
       <div className="flex items-start gap-3">
         {/* Avatar */}
         <div className="relative shrink-0">
           {photoUrl ? (
-            <img src={photoUrl ?? undefined} alt={user.nickname} className="w-16 h-16 rounded-xl object-cover" />
+            <img src={photoUrl ?? undefined} alt={user.nickname} className="w-16 h-16 rounded-2xl object-cover" />
           ) : (
-            <GeometricAvatar nickname={user.nickname} size={64} className="rounded-xl" />
+            <GeometricAvatar nickname={user.nickname} size={64} className="rounded-2xl" />
           )}
           {user.is_online && (
-            <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-[var(--tg-green)] border-2 border-[var(--tg-surface)]" />
+            <span className="online-dot absolute -bottom-0.5 -right-0.5" />
           )}
         </div>
         {/* Info */}
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
-            <h3 className="text-sm font-semibold text-[var(--tg-text)] truncate">{user.nickname}</h3>
-            <span className="text-xs text-[var(--tg-text-secondary)]">{user.age}</span>
+            <h3 className="text-sm font-semibold truncate" style={{ color: "var(--tg-text)" }}>{user.nickname}</h3>
+            <span className="text-xs" style={{ color: "var(--tg-text-secondary)" }}>{user.age}</span>
           </div>
           <div className="flex items-center gap-1.5 mt-0.5">
-            <span className="text-xs text-[var(--tg-text-secondary)]">{user.role}</span>
-            <span className="text-[var(--tg-text-secondary)] opacity-40">·</span>
-            <span className="text-xs text-[var(--tg-text-secondary)]">{user.availability}</span>
+            <span className="chip chip-default" style={{ fontSize: "10px", padding: "0.125rem 0.5rem" }}>{user.role}</span>
+            <span className="chip chip-default" style={{ fontSize: "10px", padding: "0.125rem 0.5rem" }}>{user.availability}</span>
           </div>
           {/* Tags */}
           {user.into_tags.length > 0 && (
-            <div className="flex flex-wrap gap-1 mt-1.5">
+            <div className="flex flex-wrap gap-1 mt-2">
               {user.into_tags.slice(0, 3).map((tag) => (
-                <span key={tag} className="px-1.5 py-0.5 rounded-full text-[9px] font-medium bg-primary/10 text-primary">
+                <span key={tag} className="chip chip-active" style={{ fontSize: "9px", padding: "0.125rem 0.4rem" }}>
                   {tag}
                 </span>
               ))}
@@ -94,18 +94,17 @@ const UserCard = memo(function UserCard({
           )}
           {/* Status */}
           {user.status_text && (
-            <p className="text-xs text-[var(--tg-text-secondary)] mt-1 truncate">{user.status_text}</p>
+            <p className="text-xs mt-1.5 truncate" style={{ color: "var(--tg-text-secondary)" }}>{user.status_text}</p>
           )}
         </div>
         {/* Message button */}
         <button
           onClick={() => onOpenChat(user.id)}
-          className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0 active:scale-90 transition-transform"
+          className="h-9 w-9 rounded-full flex items-center justify-center shrink-0 active:scale-90 transition-transform"
+          style={{ background: "var(--tg-accent-soft)", color: "var(--tg-accent)" }}
           aria-label={`Message ${user.nickname}`}
         >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
-            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-          </svg>
+          <MessageCircle className="w-4 h-4" />
         </button>
       </div>
     </div>
@@ -130,30 +129,54 @@ const DropdownFilter = memo(function DropdownFilter({
   }, [open]);
 
   return (
-    <div className="relative space-y-1" ref={ref}>
-      <span className="text-[10px] font-semibold text-[var(--tg-text-secondary)] uppercase tracking-wider px-0.5">{label}</span>
+    <div className="relative space-y-1.5" ref={ref}>
+      <span
+        className="px-0.5 uppercase font-semibold"
+        style={{ fontSize: "10px", color: "var(--tg-text-secondary)", letterSpacing: "0.06em" }}
+      >
+        {label}
+      </span>
       <button
         type="button"
         onClick={() => setOpen(!open)}
-        className={`w-full h-10 px-3 rounded-xl border text-sm text-left flex items-center justify-between gap-2 transition-colors ${
-          value ? "border-primary/30 bg-primary/5 text-primary font-medium" : "border-[var(--tg-border)] bg-[var(--tg-surface)] text-[var(--tg-text)]"
-        }`}
+        className="input-base flex items-center justify-between gap-2 text-left"
+        style={{
+          borderColor: value ? "var(--tg-accent)" : "var(--tg-border)",
+          background: value ? "var(--tg-accent-soft)" : "var(--tg-bg-secondary)",
+          color: value ? "var(--tg-accent)" : "var(--tg-text)",
+          fontWeight: value ? 500 : 400,
+        }}
       >
         <span className="truncate">{value || placeholder}</span>
-        <ChevronDown className={`w-4 h-4 shrink-0 text-[var(--tg-text-secondary)] transition-transform ${open ? "rotate-180" : ""}`} />
+        <ChevronDown
+          className="w-4 h-4 shrink-0 transition-transform"
+          style={{ color: "var(--tg-text-secondary)", transform: open ? "rotate(180deg)" : "rotate(0)" }}
+        />
       </button>
       <AnimatePresence>
         {open && (
           <motion.div
-            initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }}
-            className="absolute left-0 right-0 z-50 mt-1 min-w-[160px] max-h-60 overflow-y-auto rounded-xl border bg-[var(--tg-surface)] shadow-lg"
+            initial={{ opacity: 0, y: -4, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -4, scale: 0.98 }}
+            transition={{ duration: 0.15 }}
+            className="absolute left-0 right-0 z-50 mt-1 min-w-[160px] max-h-60 overflow-y-auto rounded-xl border shadow-lg"
+            style={{ background: "var(--tg-surface)", borderColor: "var(--tg-border)" }}
           >
             <button type="button" onClick={() => { onChange(""); setOpen(false) }}
-              className={`w-full px-3 py-2.5 text-sm text-left hover:bg-primary/10 transition-colors ${!value ? "bg-primary/10 text-primary font-medium" : "text-[var(--tg-text)]"}`}
+              className="w-full px-3 py-2.5 text-sm text-left transition-colors"
+              style={{
+                background: !value ? "var(--tg-accent-soft)" : "transparent",
+                color: !value ? "var(--tg-accent)" : "var(--tg-text)",
+                fontWeight: !value ? 500 : 400,
+              }}
             >All</button>
             {options.map((opt) => (
               <button key={opt} type="button" onClick={() => { onChange(opt === value ? "" : opt); setOpen(false) }}
-                className={`w-full px-3 py-2.5 text-sm text-left hover:bg-primary/10 transition-colors ${opt === value ? "bg-primary/10 text-primary font-medium" : "text-[var(--tg-text)]"}`}
+                className="w-full px-3 py-2.5 text-sm text-left transition-colors"
+                style={{
+                  background: opt === value ? "var(--tg-accent-soft)" : "transparent",
+                  color: opt === value ? "var(--tg-accent)" : "var(--tg-text)",
+                  fontWeight: opt === value ? 500 : 400,
+                }}
               >{opt}</button>
             ))}
           </motion.div>
@@ -219,53 +242,65 @@ export function DiscoverScreen({ onOpenChat }: { onOpenChat?: (userId: string) =
 
   return (
     <div className="h-full flex flex-col">
-      {/* Tab Bar */}
-      <div className="flex items-center border-b border-[var(--tg-border)] shrink-0">
+      {/* ---- Tab Bar ---- */}
+      <div
+        className="flex items-center shrink-0"
+        style={{ borderBottom: "1px solid var(--tg-border)" }}
+      >
         <div className="flex-1 flex items-center justify-center relative">
           <button onClick={() => setActiveTab("nearby")}
-            className={`flex items-center justify-center gap-1.5 py-3 text-sm font-medium transition-colors ${activeTab === "nearby" ? "text-primary" : "text-[var(--tg-text-secondary)]"}`}
+            className={`chip ${activeTab === "nearby" ? "chip-active" : "chip-default"} flex items-center gap-1`}
+            style={{ padding: "0.375rem 0.875rem", margin: "0.5rem 0.25rem" }}
           >
-            <MapPin className="w-3.5 h-3.5" /> Nearby
+            <MapPin className="w-3 h-3" /> Nearby
           </button>
           <button type="button" onClick={() => setFiltersVisible(!filtersVisible)}
-            className={`relative h-6 w-6 rounded-full flex items-center justify-center transition-colors ${filtersVisible ? "bg-primary/20 text-primary" : "text-[var(--tg-text-secondary)]"}`}
+            className="relative h-7 w-7 rounded-full flex items-center justify-center transition-colors"
+            style={{
+              background: filtersVisible ? "var(--tg-accent-soft)" : "transparent",
+              color: filtersVisible ? "var(--tg-accent)" : "var(--tg-text-secondary)",
+            }}
           >
             <SlidersHorizontal className="w-3.5 h-3.5" />
             {activeFilterCount > 0 && (
-              <span className="absolute -top-1 -right-1 min-w-[14px] h-3.5 px-0.5 rounded-full bg-primary text-primary-foreground text-[8px] font-bold flex items-center justify-center">
+              <span className="badge absolute -top-1 -right-1" style={{ fontSize: "7px" }}>
                 {activeFilterCount}
               </span>
             )}
           </button>
-          {activeTab === "nearby" && <div className="absolute bottom-0 left-2 right-2 h-0.5 bg-primary rounded-full" />}
         </div>
         <button onClick={() => setActiveTab("all")}
-          className={`flex-1 flex items-center justify-center gap-1.5 py-3 text-sm font-medium transition-colors relative ${activeTab === "all" ? "text-primary" : "text-[var(--tg-text-secondary)]"}`}
+          className={`chip ${activeTab === "all" ? "chip-active" : "chip-default"} flex items-center gap-1`}
+          style={{ padding: "0.375rem 0.875rem", margin: "0.5rem 0.25rem", flex: 1, justifyContent: "center" }}
         >
-          <Users className="w-3.5 h-3.5" /> All Users
-          {activeTab === "all" && <div className="absolute bottom-0 left-2 right-2 h-0.5 bg-primary rounded-full" />}
+          <Users className="w-3 h-3" /> All Users
         </button>
       </div>
 
-      {/* Filters */}
+      {/* ---- Filters ---- */}
       {activeTab === "nearby" && (
         <AnimatePresence>
           {filtersVisible && (
             <motion.div
               initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }}
-              className="shrink-0 border-b border-[var(--tg-border)] bg-[var(--tg-bg)]"
+              transition={{ duration: 0.2 }}
+              className="shrink-0 overflow-hidden"
+              style={{ borderBottom: "1px solid var(--tg-border)", background: "var(--tg-bg)" }}
             >
-              <div className="px-3 py-2.5">
-                <div className="grid grid-cols-2 gap-2 mb-2">
+              <div className="surface-card p-4 mx-3 my-2">
+                <div className="grid grid-cols-2 gap-3 mb-3">
                   <DropdownFilter label="Role" value={filters.role} onChange={(v) => setFilters((p) => ({ ...p, role: v }))} options={ROLES} placeholder="All Roles" />
                   <DropdownFilter label="Availability" value={filters.availability} onChange={(v) => setFilters((p) => ({ ...p, availability: v }))} options={[...AVAILABILITY_STATUSES]} placeholder="All Status" />
                 </div>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-2 gap-3">
                   <DropdownFilter label="Body Type" value={filters.bodyType} onChange={(v) => setFilters((p) => ({ ...p, bodyType: v }))} options={BODY_TYPES} placeholder="All Types" />
                   <DropdownFilter label="Into Tag" value={filters.tag} onChange={(v) => setFilters((p) => ({ ...p, tag: v }))} options={INTO_TAGS} placeholder="All Tags" />
                 </div>
                 {activeFilterCount > 0 && (
-                  <button onClick={() => setFilters(DEFAULT_FILTERS)} className="flex items-center gap-1 text-[10px] text-primary font-medium mt-2 hover:underline">
+                  <button onClick={() => setFilters(DEFAULT_FILTERS)}
+                    className="btn-ghost mt-3 text-xs"
+                    style={{ color: "var(--tg-accent)" }}
+                  >
                     <RotateCcw className="w-3 h-3" /> Reset all
                   </button>
                 )}
@@ -275,39 +310,43 @@ export function DiscoverScreen({ onOpenChat }: { onOpenChat?: (userId: string) =
         </AnimatePresence>
       )}
 
-      {/* All Users search */}
+      {/* ---- All Users search ---- */}
       {activeTab === "all" && (
-        <div className="px-4 py-2 shrink-0 border-b border-[var(--tg-border)]">
+        <div className="px-4 py-2.5 shrink-0" style={{ borderBottom: "1px solid var(--tg-border)" }}>
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--tg-text-secondary)]" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: "var(--tg-text-tertiary)" }} />
             <input
               placeholder="Search by nickname..."
               value={allSearch}
               onChange={(e) => setAllSearch(e.target.value.slice(0, 20))}
-              className="w-full pl-9 h-10 rounded-xl bg-[var(--tg-surface)] border border-[var(--tg-border)] text-sm text-[var(--tg-text)] placeholder:text-[var(--tg-text-secondary)] focus:border-primary/40 focus:outline-none"
+              className="input-base"
+              style={{ paddingLeft: "2.25rem" }}
             />
           </div>
         </div>
       )}
 
-      {/* Content */}
+      {/* ---- Content ---- */}
       <div className="flex-1 overflow-y-auto overscroll-contain">
         {loading ? (
           <div className="flex items-center justify-center py-20">
-            <Loader2 className="w-6 h-6 animate-spin text-primary" />
+            <Loader2 className="w-6 h-6 animate-spin" style={{ color: "var(--tg-accent)" }} />
           </div>
         ) : (activeTab === "nearby" ? nearbyUsers : allUsers).length === 0 ? (
           <div className="flex flex-col items-center justify-center py-20 gap-3">
-            <div className="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center">
-              <Compass className="w-7 h-7 text-primary" />
+            <div
+              className="w-14 h-14 rounded-2xl flex items-center justify-center"
+              style={{ background: "var(--tg-accent-soft)" }}
+            >
+              <Compass className="w-7 h-7" style={{ color: "var(--tg-accent)" }} />
             </div>
-            <h3 className="text-base font-semibold text-[var(--tg-text)]">
+            <h3 className="text-base font-semibold" style={{ color: "var(--tg-text)" }}>
               {activeFilterCount > 0 || allSearch ? "No matches" : "No one nearby right now"}
             </h3>
-            <p className="text-xs text-[var(--tg-text-secondary)] text-center max-w-xs">They&apos;ll come</p>
+            <p className="text-xs text-center max-w-xs" style={{ color: "var(--tg-text-secondary)" }}>They&apos;ll come</p>
           </div>
         ) : (
-          <div className="px-4 space-y-2.5 py-3 pb-20">
+          <div className="px-3 space-y-2.5 py-3 pb-20">
             {(activeTab === "nearby" ? nearbyUsers : allUsers).map((u) => (
               <UserCard key={u.id} user={u} currentUserId={currentUser?.id || ""} onOpenChat={handleOpenChat} />
             ))}

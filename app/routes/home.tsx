@@ -1,6 +1,7 @@
 // ============================================
 // GNECT HOME — Main page with auth flow
 // Age Gate → Seriousness Gate → Register/Login → App
+// Premium "Dark Bluish Telegram-Style" loading
 // ============================================
 
 import { useState, useEffect } from "react";
@@ -103,47 +104,72 @@ export default function Home() {
 }
 
 // ============================================
-// Loading Screen
+// Loading Screen — Premium gradient logo + pulse dots
 // ============================================
 function LoadingScreen() {
   return (
-    <div className="flex min-h-screen items-center justify-center" style={{ background: "var(--tg-bg)" }}>
+    <div
+      className="flex min-h-screen items-center justify-center"
+      style={{ background: "var(--tg-bg)" }}
+    >
       <motion.div
-        initial={{ opacity: 0, scale: 0.8 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.6, ease: "easeOut" }}
+        initial={{ opacity: 0, scale: 0.85, y: 10 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
         className="text-center"
       >
+        {/* Logo with gradient text */}
         <motion.div
-          animate={{ opacity: [1, 0.5, 1] }}
-          transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+          animate={{ opacity: [1, 0.6, 1] }}
+          transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
         >
-          <h1 className="text-6xl font-extrabold tracking-tight">
-            <span className="bg-gradient-to-r from-[var(--tg-accent)] to-[var(--tg-green)] bg-clip-text text-transparent">
-              GNECT
-            </span>
+          <h1 className="text-7xl font-extrabold tracking-tighter gradient-text select-none">
+            GNECT
           </h1>
         </motion.div>
+
+        {/* Tagline */}
         <motion.p
-          initial={{ opacity: 0, y: 10 }}
+          initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4, duration: 0.5 }}
-          className="mt-3 text-sm text-[var(--tg-text-secondary)]"
+          transition={{ delay: 0.5, duration: 0.6, ease: "easeOut" }}
+          className="mt-3 text-sm font-medium tracking-wide"
+          style={{ color: "var(--tg-text-secondary)" }}
         >
           Privacy-first &middot; Real-time &middot; Discreet
         </motion.p>
+
+        {/* Decorative accent line */}
+        <motion.div
+          initial={{ scaleX: 0 }}
+          animate={{ scaleX: 1 }}
+          transition={{ delay: 0.8, duration: 0.6, ease: "easeOut" }}
+          className="mx-auto mt-4 h-px w-16 origin-center"
+          style={{ background: "linear-gradient(90deg, transparent, var(--tg-accent), transparent)" }}
+        />
+
+        {/* Pulse dots */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ delay: 1, duration: 0.5 }}
-          className="mt-8 flex justify-center gap-1"
+          transition={{ delay: 1.2, duration: 0.5 }}
+          className="mt-8 flex justify-center gap-2"
         >
           {[0, 1, 2].map((i) => (
             <motion.div
               key={i}
-              className="h-2 w-2 rounded-full bg-[var(--tg-accent)]"
-              animate={{ y: [0, -8, 0] }}
-              transition={{ duration: 0.6, repeat: Infinity, delay: i * 0.15, ease: "easeInOut" }}
+              className="h-1.5 w-1.5 rounded-full"
+              style={{ background: "var(--tg-accent)" }}
+              animate={{
+                y: [0, -10, 0],
+                opacity: [0.4, 1, 0.4],
+              }}
+              transition={{
+                duration: 0.8,
+                repeat: Infinity,
+                delay: i * 0.2,
+                ease: "easeInOut",
+              }}
             />
           ))}
         </motion.div>

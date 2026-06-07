@@ -1,6 +1,7 @@
 // ============================================
 // GNECT Geometric Avatar — SVG Deterministic Avatar
 // Generates unique geometric patterns from nickname
+// "Dark Bluish Telegram-Style with Ninja Glassmorphism"
 // ============================================
 
 import { useMemo } from "react";
@@ -16,6 +17,8 @@ const GRADIENT_PALETTES = [
   ["#9f1239", "#fda4af"],
   ["#854d0e", "#fde68a"],
   ["#166534", "#bbf7d0"],
+  ["#00d4aa", "#00e6b8"],
+  ["#0891b2", "#67e8f9"],
 ];
 
 function hashNickname(nickname: string): number {
@@ -121,7 +124,13 @@ export function GeometricAvatar({ nickname, size = 72, className = "" }: Geometr
       width={dimension}
       height={dimension}
       className={`shrink-0 ${className}`}
-      style={{ minWidth: dimension, minHeight: dimension }}
+      style={{
+        minWidth: dimension,
+        minHeight: dimension,
+        borderRadius: "var(--radius-xl)",
+        overflow: "hidden",
+        filter: "drop-shadow(0 2px 8px rgba(0,0,0,0.3))",
+      }}
       aria-label={`Avatar for ${nickname}`}
       role="img"
     >
@@ -134,11 +143,28 @@ export function GeometricAvatar({ nickname, size = 72, className = "" }: Geometr
           <stop offset="60%" stopColor="transparent" />
           <stop offset="100%" stopColor="black" stopOpacity="0.08" />
         </radialGradient>
+        {/* Accent glow filter */}
+        <filter id={`glow-${nickname}`} x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="2" result="blur" />
+          <feComposite in="SourceGraphic" in2="blur" operator="over" />
+        </filter>
       </defs>
       <rect width="100" height="100" fill={`url(#bg-${nickname})`} />
       <rect width="100" height="100" fill={color1} opacity="0.08" />
-      {renderPattern(patternType, color1, color2, rotation)}
+      <g filter={`url(#glow-${nickname})`}>
+        {renderPattern(patternType, color1, color2, rotation)}
+      </g>
       <rect width="100" height="100" fill={`url(#vignette-${nickname})`} />
+      {/* Subtle accent border */}
+      <rect
+        width="100"
+        height="100"
+        fill="none"
+        stroke="var(--tg-accent)"
+        strokeWidth="0.5"
+        strokeOpacity="0.15"
+        rx="0"
+      />
     </svg>
   );
 }

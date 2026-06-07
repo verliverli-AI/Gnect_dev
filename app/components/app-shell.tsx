@@ -3,7 +3,7 @@
 // GNECT App Shell — Main app layout with tabs
 // Bottom nav: Discover, Chats, Community, Support, Profile
 // + Admin panel for admin users
-// Telegram dark theme styling
+// Premium "Dark Bluish Telegram-Style with Ninja Glassmorphism"
 // ============================================
 
 import { useState, useEffect, useCallback } from "react";
@@ -142,7 +142,6 @@ export function AppShell() {
   // Support screen component — lazy import to avoid circular deps
   const SupportScreen = (() => {
     try {
-      // Use dynamic require pattern
       const mod = require("~/components/support/support-screen");
       return mod.SupportScreen;
     } catch {
@@ -158,14 +157,20 @@ export function AppShell() {
   ];
 
   return (
-    <div className="h-dvh flex flex-col overflow-hidden relative" style={{ background: "var(--tg-bg)" }}>
+    <div
+      className="h-dvh flex flex-col overflow-hidden relative"
+      style={{ background: "var(--tg-bg)" }}
+    >
       {/* Broadcast Overlay */}
       <BroadcastOverlay />
 
-      {/* Top Bar */}
-      <header className="flex items-center justify-between px-3 py-2.5 bg-[#0d161b] border-b border-[#1e2f3a] z-10 shrink-0">
-        <button onClick={() => setShowProfile(true)}
-          className="relative h-10 w-10 rounded-full bg-primary/20 flex items-center justify-center shrink-0 active:scale-95 transition-transform overflow-hidden"
+      {/* ---- Top Header Bar ---- */}
+      <header className="header-bar">
+        {/* Profile Avatar */}
+        <button
+          onClick={() => setShowProfile(true)}
+          className="relative h-10 w-10 rounded-full flex items-center justify-center shrink-0 overflow-hidden active:scale-95 transition-transform"
+          style={{ background: "var(--tg-accent-soft)" }}
           aria-label="Open profile"
         >
           {profilePhotoUrl ? (
@@ -173,38 +178,57 @@ export function AppShell() {
           ) : (
             <GeometricAvatar nickname={user?.nickname || ""} size={40} className="rounded-full" />
           )}
-          <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-[#00a884] border-2 border-[#0d161b]" />
+          <span className="online-dot absolute -bottom-0.5 -right-0.5" />
           {isAdmin && (
-            <span className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-[#00a884] flex items-center justify-center border-2 border-[#0d161b]">
-              <Shield className="w-2.5 h-2.5 text-[#0a1014]" />
+            <span
+              className="absolute -top-1 -right-1 h-4 w-4 rounded-full flex items-center justify-center"
+              style={{ background: "var(--tg-accent)", border: "2px solid var(--tg-bg-secondary)" }}
+            >
+              <Shield className="w-2.5 h-2.5" style={{ color: "var(--tg-bg)" }} />
             </span>
           )}
         </button>
 
-        <div className="flex flex-col items-center" onClick={handleHeaderTripleTap}>
-          <span className="text-sm font-bold tracking-widest text-[#00a884]">GNECT</span>
-          <span className="text-[8px] font-semibold tracking-wide text-[#00a884]/50 uppercase flex items-center gap-0.5">
+        {/* Center Logo (triple-tap panic) */}
+        <div className="flex flex-col items-center cursor-pointer" onClick={handleHeaderTripleTap}>
+          <span className="text-sm font-bold tracking-widest gradient-text select-none">GNECT</span>
+          <span
+            className="flex items-center gap-0.5 font-semibold uppercase"
+            style={{ fontSize: "8px", color: "var(--tg-accent)", opacity: 0.5, letterSpacing: "0.08em" }}
+          >
             <Gift className="w-2 h-2" /> Free Test Version
           </span>
-          {isAdmin && <span className="text-[9px] font-semibold tracking-wider text-[#00a884]/60 uppercase">Boss Mode</span>}
+          {isAdmin && (
+            <span
+              className="font-semibold uppercase"
+              style={{ fontSize: "9px", color: "var(--tg-accent)", opacity: 0.6, letterSpacing: "0.1em" }}
+            >
+              Boss Mode
+            </span>
+          )}
         </div>
 
+        {/* Right Actions */}
         <div className="flex items-center gap-0.5">
           {isAdmin && (
-            <button onClick={() => setShowAdmin(true)}
-              className="relative h-10 w-10 rounded-full flex items-center justify-center active:bg-[#00a884]/10 transition-colors"
+            <button
+              onClick={() => setShowAdmin(true)}
+              className="relative h-10 w-10 rounded-full flex items-center justify-center transition-colors"
+              style={{ color: "var(--tg-accent)" }}
               aria-label="Admin Panel"
             >
-              <ScrollText className="h-4 w-4 text-[#00a884]" />
+              <ScrollText className="h-4 w-4" />
             </button>
           )}
-          <button onClick={() => setShowNotifications(true)}
-            className="relative h-10 w-10 rounded-full flex items-center justify-center active:bg-[#00a884]/10 transition-colors"
+          <button
+            onClick={() => setShowNotifications(true)}
+            className="relative h-10 w-10 rounded-full flex items-center justify-center transition-colors"
+            style={{ color: "var(--tg-text-secondary)" }}
             aria-label="Notifications"
           >
-            <Bell className="h-4 w-4 text-[#8696a0]" />
+            <Bell className="h-4 w-4" />
             {notifUnread > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-destructive text-destructive-foreground text-[9px] font-bold flex items-center justify-center">
+              <span className="badge absolute -top-0.5 -right-0.5">
                 {notifUnread > 99 ? "99+" : notifUnread}
               </span>
             )}
@@ -212,7 +236,7 @@ export function AppShell() {
         </div>
       </header>
 
-      {/* Content Area */}
+      {/* ---- Content Area ---- */}
       <div className="flex-1 min-h-0 relative overflow-hidden" role="main">
         <div key={activeScreen} className="absolute inset-0">
           {activeScreen === "discover" ? (
@@ -227,42 +251,39 @@ export function AppShell() {
         </div>
       </div>
 
-      {/* Bottom Tab Bar */}
-      <div className="shrink-0 flex items-center border-t border-[#1e2f3a] bg-[#0d161b] backdrop-blur-md z-10 safe-bottom">
+      {/* ---- Bottom Tab Bar ---- */}
+      <nav className="tab-bar safe-bottom">
         {tabs.map((tab) => (
           <button
             key={tab.key}
             onClick={() => setActiveScreen(tab.key)}
-            className={`flex-1 flex flex-col items-center justify-center gap-0.5 py-2.5 min-h-[52px] transition-colors relative ${
-              activeScreen === tab.key ? "text-primary" : "text-[#8696a0]/50"
-            }`}
+            className={`tab-item ${activeScreen === tab.key ? "active" : ""}`}
             aria-label={tab.label}
           >
             <div className="relative">
-              <tab.icon className={`w-5 h-5 ${activeScreen === tab.key ? "text-primary" : ""}`} />
+              <tab.icon className="w-5 h-5" />
               {tab.badge && tab.badge > 0 ? (
-                <span className="absolute -top-1.5 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-destructive text-destructive-foreground text-[9px] font-bold flex items-center justify-center">
+                <span className="badge absolute -top-1.5 -right-2">
                   {tab.badge > 99 ? "99+" : tab.badge}
                 </span>
               ) : null}
             </div>
-            <span className={`text-[10px] font-semibold ${activeScreen === tab.key ? "text-primary" : ""}`}>{tab.label}</span>
-            {activeScreen === tab.key && <div className="absolute top-0 left-2 right-2 h-0.5 bg-primary rounded-full" />}
+            <span>{tab.label}</span>
           </button>
         ))}
-      </div>
+      </nav>
 
-      {/* Profile Panel */}
+      {/* ---- Profile Panel ---- */}
       <AnimatePresence>
         {showProfile && <ProfilePanel onClose={() => setShowProfile(false)} />}
       </AnimatePresence>
 
-      {/* Notification Center */}
+      {/* ---- Notification Center ---- */}
       <AnimatePresence>
         {showNotifications && <NotificationCenter onClose={() => setShowNotifications(false)} />}
       </AnimatePresence>
 
-      {/* Admin Panel */}
+      {/* ---- Admin Panel ---- */}
       <AnimatePresence>
         {showAdmin && isAdmin && <AdminPanel onClose={() => setShowAdmin(false)} />}
       </AnimatePresence>
@@ -271,7 +292,19 @@ export function AppShell() {
       <div aria-live="polite" className="sr-only" id="sr-announcements" />
 
       {/* Privacy blur overlay */}
-      {appBlurred && <div className="fixed inset-0 z-[9999] bg-black" aria-hidden="true" />}
+      <AnimatePresence>
+        {appBlurred && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.15 }}
+            className="fixed inset-0 z-[9999]"
+            style={{ background: "var(--tg-bg)" }}
+            aria-hidden="true"
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 }
